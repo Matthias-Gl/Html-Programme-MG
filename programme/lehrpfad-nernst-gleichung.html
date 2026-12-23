@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lehrpfad Nernstsche Gleichung</title><style>
+:root{--bg:#f4f6f8;--fg:#1a222d;--card:#fff;--mu:#566274;--ln:#cfd6df;--pr:#1f5fa8;--bt:#fff;--ox:#1565c0;--rd:#b45309;--an:#a3257a;--ka:#0b6e63;--ok:#17703a;--no:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#10151b;--fg:#e8ecf2;--card:#1a2029;--mu:#a3adbb;--ln:#343d4b;--pr:#6aa9ec;--bt:#0b1220;--ox:#6db3f2;--rd:#f0a35c;--an:#e58bc6;--ka:#5fcfc0;--ok:#62d08a;--no:#ff8a80}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Georgia,'Times New Roman',serif}
+h1,h2,h3,button,small,label{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header,main{max-width:720px;margin:0 auto;padding:12px}main{padding-top:0}
+h1{font-size:1.25rem;margin:0 0 6px}h2{font-size:1.2rem;margin:0 0 6px}h3{font-size:1rem}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;margin:12px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--pr);color:var(--bt);border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;cursor:pointer;min-height:44px}
+button.s{background:transparent;color:var(--fg);border:1px solid var(--ln)}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+input:not([type]),input[type=text],select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px}
+input[type=range]{width:100%}label{display:block;margin:8px 0}progress{width:100%;height:10px}
+#nav{display:flex;gap:4px;overflow-x:auto;padding-top:6px}#nav button{min-width:44px;margin:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.95em;margin:0 3px}.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}
+.ox{color:var(--ox);font-weight:700}.rd{color:var(--rd);font-weight:700}.an{color:var(--an);font-weight:700}.ka{color:var(--ka);font-weight:700}.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+.big{font-size:1.6em;font-weight:700;margin:6px 0}.bar{height:14px;background:var(--pr);border-radius:4px;min-width:2px}
+canvas{width:100%;height:auto;border:1px solid var(--ln);border-radius:8px;background:var(--card)}
+</style></head><body>
+<header><h1>Nernstsche Gleichung – Lehrpfad</h1><progress id="pg" max="8" value="1" aria-label="Fortschritt"></progress><nav id="nav" aria-label="Stationen"></nav></header><main id="v"></main>
+<script>
+const V=id=>document.getElementById(id),$=s=>document.querySelector(s);
+const F=(x,d=2)=>x.toFixed(d).replace('.',',').replace('-','−'),P=s=>parseFloat(String(s).replace(',','.').replace('−','-'));
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const OX='<span class="ox">c(Ox)</span>',RD='<span class="rd">c(Red)</span>';
+const NG=`E = E° + ${fr('0,059 V','z')} · lg ${fr(OX,RD)}`;
+const sl=(id,mn,mx,st,v,l)=>`<label>${l}: <b id="${id}o"></b><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
+const C=l=>Math.pow(10,l).toPrecision(2).replace('.',',');
+const M={Zn:[-.76,2],Cu:[.34,2],Ag:[.8,1]},L={Zn:'Zn²⁺/Zn',Cu:'Cu²⁺/Cu',Ag:'Ag⁺/Ag'},E=(m,l)=>M[m][0]+.059/M[m][1]*l;
+function chk(i,a,t,o,tip){const x=P(V(i).value);V(o).innerHTML=Math.abs(x-a)<=t?'<span class="ok">✓ Richtig: '+F(a)+'</span>':'<span class="no">✗</span> Tipp: '+tip}
+function plot(m,g){const c=V('cv'),x=c.getContext('2d'),cs=getComputedStyle(document.body),fg=cs.color,mu=cs.getPropertyValue('--mu'),pr=cs.getPropertyValue('--pr');
+const X=l=>60+(l+3)/3*560,Y=e=>20+(1-(e+1)/2)*290;x.clearRect(0,0,640,360);x.font='15px system-ui,sans-serif';x.fillStyle=fg;x.strokeStyle=mu;x.lineWidth=1;
+for(let e=-1;e<=1;e+=.5){x.beginPath();x.moveTo(60,Y(e));x.lineTo(620,Y(e));x.stroke();x.fillText(F(e,1),14,Y(e)+5)}
+for(let l=-3;l<=0;l++)x.fillText(F(l,0),X(l)-8,330);x.fillText('lg (c / mol·L⁻¹)',250,352);x.fillText('E / V',4,14);
+Object.keys(M).forEach((k,i)=>{x.strokeStyle=['#6a7fd1','#d2691e','#2a9d8f'][i];x.fillStyle=x.strokeStyle;x.lineWidth=k==m?4:1.5;x.beginPath();x.moveTo(X(-3),Y(E(k,-3)));x.lineTo(X(0),Y(E(k,0)));x.stroke();x.fillText(L[k],X(-3)+6,Y(E(k,-3))-8)});
+x.fillStyle=pr;x.beginPath();x.arc(X(g),Y(E(m,g)),7,0,7);x.fill()}
+function quiz(el,[q,o,a,h]){el.innerHTML=`<b>Sicherungsfrage</b><p>${q}</p>`+sh(o.map((t,i)=>[t,i])).map(([t,i])=>`<button class="s" data-i="${i}">${t}</button><br>`).join('')+'<p id="fb" role="status"></p>';
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>{V('fb').innerHTML=+b.dataset.i===a?'<span class="ok">✓ Richtig.</span> '+h:'<span class="no">✗ Noch nicht.</span> Überlege erneut.'})}
+const A=[['pH-Elektrode','Die Glaselektrode misst die Potenzialdifferenz an einer Glasmembran; sie ändert sich linear mit dem pH (ca. 59 mV je pH-Einheit bei 25 °C). Die Spannung ändert sich um 177 mV. Um wie viele pH-Einheiten hat sich der pH-Wert geändert?',3,.1,'pH-Einheiten','ΔpH = ΔU / 59 mV'],
+['Konzentrationsbestimmung','Eine Ag/Ag⁺-Halbzelle (E° = +0,80 V) zeigt gegen die SHE E = 0,68 V. Berechne c(Ag⁺) in mmol/L.',9.3,1,'mmol/L','lg c = (E − E°)·z / 0,059 V; z = 1'],
+['Batterieentladung','Zn/Cu-Element (U° = 1,10 V): Nach längerem Betrieb gilt c(Zn²⁺) = 1 mol/L, c(Cu²⁺) = 0,01 mol/L. Berechne U in V.',1.04,.01,'V','U = U° + 0,059 V/2 · lg(c(Cu²⁺)/c(Zn²⁺))']];
+const S=[
+['Einstieg','Das Daniell-Element (Zn/Zn²⁺ ‖ Cu²⁺/Cu) liefert unter Standardbedingungen (c = 1 mol/L, 25 °C) U° = E°(Kathode) − E°(Anode). Reale Lösungen sind aber verdünnt oder verändern sich beim Betrieb. Welche Größe außer E° könnte die Spannung beeinflussen? Aktiviere dein Vorwissen:',
+w=>{w.innerHTML=`<p>E°(Zn²⁺/Zn) = −0,76 V, E°(Cu²⁺/Cu) = +0,34 V. Berechne U° = <input id="a1" inputmode="decimal" size="6"> V <button onclick="chk('a1',1.10,.01,'r1','U° = E°(Kathode) − E°(Anode)')">Prüfen</button></p><p id="r1" role="status"></p>`},
+['Welche Aussage gilt für U° = 1,10 V?',['Sie gilt bei Standardbedingungen (c = 1 mol/L, 25 °C)','Sie gilt bei jeder Konzentration','Sie hängt nur von der Elektrodengröße ab'],0,'Bei anderen Konzentrationen weicht die Spannung ab.']],
+['Experiment: Cu/Cu²⁺ gegen SHE','Verändere c(Cu²⁺) und beobachte das Potenzial. Notiere zuerst Beobachtung und Vermutung, dann vergleiche.',
+w=>{w.innerHTML=sl('g',-3,0,.1,0,'lg c(Cu²⁺)')+'<p>c(Cu²⁺) = <b id="gc"></b> mol/L</p><p class="big" id="gE" role="status"></p><textarea rows="3" style="width:100%" aria-label="Beobachtung" placeholder="Beobachtung und Vermutung …"></textarea><button onclick="V(\'hn\').hidden=0">Mit Hinweis vergleichen</button><p id="hn" hidden>Je kleiner c(Cu²⁺), desto kleiner E; pro Zehnerpotenz etwa 0,03 V. Vermutung: E hängt linear von lg c ab.</p>';
+V('g').oninput=u;function u(){const g=+V('g').value;V('go').textContent=F(g,1);V('gc').textContent=C(g);V('gE').textContent='E = '+F(E('Cu',g),3)+' V'}u()},
+['Du verdünnst die Cu²⁺-Lösung. Wie ändert sich E?',['E sinkt','E steigt','E bleibt gleich'],0,'Weniger Ox-Form → kleineres Potenzial.']],
+['Die Gleichung','Entwickle die Nernstsche Gleichung aus der Gibbs-Gleichung. Ergänze die Lücken.',
+w=>{let n=0;const st=['ΔG = ΔG° + R·T·ln Q','Mit ΔG = −z·F·E und ΔG° = −z·F·E°:<br>−z·F·E = −z·F·E° + R·T·ln Q',
+'Division durch (−z·F): E = E° <select id="g1" aria-label="Vorzeichen"><option>?</option><option>+</option><option>−</option></select> '+fr('R·T','z·F')+' · ln Q',
+'Für Ox + z e⁻ ⇌ Red gilt Q = c(Red)/c(Ox). Bruch umkehren: E = E° + '+fr('R·T','z·F')+' · ln '+fr(OX,RD),
+'Bei 25 °C: '+fr('R·T','F')+' · ln 10 = <input id="g2" size="5" inputmode="decimal" aria-label="Zahlenwert"> V<br><b>'+NG+'</b>'];
+w.innerHTML=st.map((s,i)=>`<p id="s${i}" ${i?'hidden':''}>${i+1}) ${s}</p>`).join('')+'<button id="bn">Prüfen / Weiter</button><p id="gm" role="status"></p><p id="fn" hidden>Hinweis: Reine Feststoffe (z. B. Cu) gehen mit 1 in Q ein, Gase mit p/p°.</p>';
+V('bn').onclick=()=>{const g2=P(V('g2').value);if(n==2&&V('g1').value!='−'||n==4&&!(g2>=.058&&g2<=.06)){V('gm').textContent='Lücke noch nicht korrekt. Denke an ΔG = −z·F·E bzw. R = 8,314 J/(mol·K), T = 298 K, F = 96485 C/mol.';return}V('gm').textContent='';if(n==4){V('bn').hidden=1;V('fn').hidden=0;return}n++;V('s'+n).hidden=0}},
+['Wofür steht z?',['Zahl der übertragenen Elektronen','Ladungszahl des Anions','Zahl der Halbzellen'],0,'z = Elektronenzahl der Teilgleichung.']],
+['Metall/Metallionen-Halbzellen','Wähle ein System, verändere c und verfolge die Rechenschritte. Das Diagramm zeigt E gegen lg c: eine Gerade mit der Steigung 0,059 V/z.',
+w=>{let m='Cu';w.innerHTML=Object.keys(M).map(k=>`<button class="s" data-k="${k}">${L[k]}</button>`).join('')+sl('g',-3,0,.1,-1,'lg c(Ox)')+'<p id="cl" role="status"></p><canvas id="cv" width="640" height="360" role="img" aria-label="Diagramm E gegen lg c"></canvas>';
+const u=()=>{const g=+V('g').value,[e0,z]=M[m];V('go').textContent=F(g,1);V('cl').innerHTML=`① E° = ${F(e0)} V ② z = ${z} ③ lg c = ${F(g,1)}<br>④ E = ${F(e0)} V + ${fr('0,059 V',z)} · (${F(g,1)}) = <b>${F(E(m,g),3)} V</b>`;plot(m,g)};
+w.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{m=b.dataset.k;u()});V('g').oninput=u;u()},
+['Welche Halbzelle reagiert stärker auf Verdünnung um den Faktor 10?',['Ag⁺/Ag (z = 1: −0,059 V)','Cu²⁺/Cu (z = 2: −0,030 V)','Beide gleich'],0,'Steigung = 0,059 V/z; kleineres z → größere Änderung.']],
+['Konzentrationselemente','Zwei Cu/Cu²⁺-Halbzellen mit verschiedenen Konzentrationen. Bestimme Anode und Kathode und beobachte mit „Zelle betreiben“, wann U = 0 gilt.',
+w=>{let a=-2,b=0;w.innerHTML=sl('a',-3,0,.1,a,'Links: lg c(Cu²⁺)')+sl('b',-3,0,.1,b,'Rechts: lg c(Cu²⁺)')+'<p id="cr" role="status"></p><button id="bt">Zelle betreiben</button>';
+const u=()=>{V('ao').textContent=C(a)+' mol/L';V('bo').textContent=C(b)+' mol/L';const d=a-b;V('cr').innerHTML=Math.abs(d)<.02?'<b>U = 0,00 V</b>: Konzentrationen ausgeglichen (Q = 1, ΔG = 0).':`<span class="an">Anode (Oxidation): ${d<0?'links':'rechts'}</span> · <span class="ka">Kathode (Reduktion): ${d<0?'rechts':'links'}</span><br>U = ${fr('0,059 V',2)} · lg ${fr(C(Math.max(a,b)),C(Math.min(a,b)))} = <b>${F(Math.abs(d)*.0295,3)} V</b>; Elektronen fließen von der Anode zur Kathode.`};
+V('a').oninput=()=>{a=+V('a').value;u()};V('b').oninput=()=>{b=+V('b').value;u()};
+V('bt').onclick=()=>{const x=10**a,y=10**b,d=(x-y)/4;a=Math.log10(x-d);b=Math.log10(y+d);V('a').value=a;V('b').value=b;u()};u()},
+['Welche Halbzelle ist die Anode?',['Die mit der kleineren Konzentration','Die mit der größeren Konzentration','Die links gezeichnete'],0,'Bei kleinerer c(Ox) wird Metall oxidiert; die Konzentrationen gleichen sich an.']],
+['Gashalbzellen und pH','H₂/H⁺: E = −0,059 V · pH (bei p(H₂) = p°). Gase gehen als p/p° in Q ein. Experimentiere mit den Reglern.',
+w=>{w.innerHTML=sl('hp',0,14,.5,0,'pH')+sl('hq',-1,1,.1,0,'lg (p(H₂)/p°)')+'<p id="r" role="status"></p><hr>'+sl('hk',-3,0,.1,0,'lg c(Cl⁻)')+'<p id="r2" role="status"></p>';
+const u=()=>{const p=+V('hp').value,q=+V('hq').value,k=+V('hk').value;V('hpo').textContent=F(p,1);V('hqo').textContent=F(q,1);V('hko').textContent=F(k,1);
+V('r').innerHTML=`2 H⁺ + 2 e⁻ ⇌ H₂: E = −0,059 V · pH − 0,0295 V · lg(p/p°) = <b>${F(-.059*p-.0295*q,3)} V</b>`;
+V('r2').innerHTML=`Cl₂ + 2 e⁻ ⇌ 2 Cl⁻ (p = p°): E = 1,36 V − 0,059 V · lg c(Cl⁻) = <b>${F(1.36-.059*k,3)} V</b>`};['hp','hq','hk'].forEach(i=>V(i).oninput=u);u()},
+['Wie groß ist E(H₂/H⁺) bei pH 14 und p = p°?',['−0,83 V','+0,83 V','0,00 V'],0,'E = −0,059 V · 14 = −0,83 V.']],
+['Komplexere Redoxsysteme','MnO₄⁻ + 8 H⁺ + 5 e⁻ ⇌ Mn²⁺ + 4 H₂O (E° = +1,51 V). Die H⁺-Ionen stehen in der Teilgleichung und damit in Q. Bestimme z und den Exponenten, dann variiere den pH.',
+w=>{w.innerHTML='<p>z = <input id="z" size="2" inputmode="numeric" aria-label="z"> Exponent von c(H⁺) = <input id="x" size="2" inputmode="numeric" aria-label="Exponent"> <button id="ck">Prüfen</button></p><p id="r" role="status"></p>'+sl('p',0,6,.5,0,'pH (c(MnO₄⁻) = c(Mn²⁺))')+'<p id="e" role="status"></p>';
+V('ck').onclick=()=>{V('r').innerHTML=P(V('z').value)==5&&P(V('x').value)==8?'<span class="ok">✓</span> E = 1,51 V + '+fr('0,059 V',5)+' · lg '+fr('c(MnO₄⁻)·c<sup>8</sup>(H⁺)','c(Mn²⁺)')+' → E = 1,51 V − '+fr('8·0,059 V',5)+' · pH':'<span class="no">✗</span> z = Elektronenzahl der Teilgleichung; der Exponent ist der Koeffizient von H⁺.'};
+V('p').oninput=u;function u(){const p=+V('p').value;V('po').textContent=F(p,1);V('e').innerHTML=`E(MnO₄⁻/Mn²⁺) = <b>${F(1.51-.059*8/5*p,3)} V</b><br>E(Fe³⁺/Fe²⁺) = <b>0,77 V</b> (pH-unabhängig, H⁺ kommt in der Teilgleichung nicht vor)`}u()},
+['Welcher Faktor steht bei der pH-Änderung vor „pH“ für MnO₄⁻/Mn²⁺?',['8 · 0,059 V / 5','0,059 V / 5','0,059 V / 8'],0,'Exponent 8 im Zähler, z = 5 im Nenner.']],
+['Anwendungen','Glaselektrode, Potenzialmessung, Batterie, Brennstoffzelle: Bearbeite die Transferaufgaben.',
+w=>{w.innerHTML=A.map((a,i)=>`<h3>${a[0]}</h3><p>${a[1]}</p><input id="t${i}" size="6" inputmode="decimal" aria-label="Antwort"> ${a[4]} <button onclick="chk('t${i}',${a[2]},${a[3]},'o${i}','${a[5]}')">Prüfen</button><p id="o${i}" role="status"></p>`).join('')+'<p>Brennstoffzelle: Die Spannung der H₂/O₂-Zelle hängt nach Nernst von p(H₂), p(O₂) und dem pH ab.</p>'},
+['Warum sinkt U beim Entladen einer Batterie?',['Q wächst, die Eduktkonzentrationen sinken','E° ändert sich','Die Temperatur steigt immer'],0,'Nach Nernst nimmt E mit wachsendem Q ab; bei Q = K gilt U = 0.']]];
+let cur=0,max=0;
+function go(i){cur=i;if(i<8)max=Math.max(max,i);draw()}
+function draw(){$('#nav').innerHTML=[...Array(8)].map((_,i)=>`<button class="${i==cur?'':'s'}" ${i>max?'disabled':''} onclick="go(${i})" aria-label="Station ${i+1}">${i+1}</button>`).join('')+`<button class="${cur==8?'':'s'}" onclick="go(8)">Test</button>`;V('pg').value=Math.min(max+1,8);window.scrollTo(0,0);
+if(cur==8)return intro();const s=S[cur];
+V('v').innerHTML=`<div class="c"><h2>${cur+1}. ${s[0]}</h2><p>${s[1]}</p></div><div class="c" id="w"></div><div class="c" id="q"></div><button class="s" onclick="go(${cur-1})" ${cur?'':'disabled'}>← Zurück</button><button onclick="go(${cur+1})">${cur<7?'Weiter →':'Zur Lernzielkontrolle →'}</button>`;s[2](V('w'));quiz(V('q'),s[3])}
+const LZ=['die Nernstsche Gleichung für eine Halbzelle aufstellen','Zellspannungen bei beliebigen Konzentrationen berechnen','die pH-Abhängigkeit eines Potenzials begründen','ein Konzentrationselement beschreiben'],RC=['Station 3 (Die Gleichung)','Station 4 (Halbzellen)','Station 6 und 7 (Gase, pH-Abhängigkeit)','Station 5 (Konzentrationselemente)'];
+const T=[
+{t:'mc',b:1,z:0,q:'Welche Gleichung gilt bei 25 °C für Ox + z e⁻ ⇌ Red?',o:['E = E° + (0,059 V/z)·lg(c(Ox)/c(Red))','E = E° + (0,059 V/z)·lg(c(Red)/c(Ox))','E = E° + 0,059 V·ln(c(Ox)/c(Red))','E = E° + 0,059 V·lg(c(Ox)/c(Red))'],a:0,f:['','Ox und Red im Bruch vertauscht.','ln statt lg: der Faktor 0,059 V gilt nur für lg.','z vergessen.'],h:['Wo steht die oxidierte Form im Bruch?','Steigt c(Ox), muss E steigen. Achte auf lg und z.','Ox im Zähler, lg, Faktor 0,059 V/z.']},
+{t:'ord',b:1,z:0,q:'Bringe die Herleitungsschritte in die richtige Reihenfolge (tippe nacheinander).',o:['ΔG = ΔG° + R·T·ln Q','ΔG = −z·F·E und ΔG° = −z·F·E° einsetzen','Durch (−z·F) teilen','E = E° − (R·T)/(z·F)·ln Q','25 °C, ln → lg, Bruch umkehren: E = E° + (0,059 V/z)·lg(c(Ox)/c(Red))'],h:['Beginne mit der Gibbs-Gleichung für beliebige Konzentrationen.','Erst ΔG-Beziehung, dann E einsetzen, dann nach E auflösen, am Ende vereinfachen.','Reihenfolge: Gibbs-Gleichung → Einsetzen → Teilen → E = E° − … → Vereinfachung bei 25 °C.']},
+{t:'match',b:1,z:3,q:'Ordne zu: Cu/Cu²⁺-Konzentrationselement, c₁ = 0,01 mol/L, c₂ = 1 mol/L.',p:[['Halbzelle mit c = 0,01 mol/L','Anode (Oxidation)'],['Halbzelle mit c = 1 mol/L','Kathode (Reduktion)'],['Zellspannung bei c₁ = c₂','0 V']],h:['Wo wird Metall oxidiert, damit sich die Konzentrationen angleichen?','Die Halbzelle mit kleinerer c(Ox) ist die Anode.','Anode: kleine c; Kathode: große c; bei gleichem c ist ΔG = 0.']},
+{t:'num',b:2,z:1,q:'Berechne E der Cu²⁺/Cu-Halbzelle (E° = +0,34 V) bei c(Cu²⁺) = 0,01 mol/L.',a:.28,tol:.01,h:['Welche Größen brauchst du: E°, z, c?','E = E° + 0,059 V/z · lg c(Cu²⁺); Cu geht mit 1 ein.','E = 0,34 V + 0,0295 V · (−2) = 0,28 V.']},
+{t:'num',b:2,z:1,q:'Berechne E der Ag⁺/Ag-Halbzelle (E° = +0,80 V) bei c(Ag⁺) = 0,001 mol/L.',a:.62,tol:.01,h:['Wie viele Elektronen werden bei Ag⁺ + e⁻ → Ag übertragen?','E = 0,80 V + 0,059 V/1 · lg 0,001.','0,80 V − 3 · 0,059 V = 0,62 V.']},
+{t:'num',b:2,z:1,q:'Berechne die Zellspannung: Zn/Zn²⁺ (0,1 mol/L) ‖ Cu²⁺ (0,01 mol/L)/Cu. E°(Zn) = −0,76 V, E°(Cu) = +0,34 V.',a:1.07,tol:.01,h:['Berechne zuerst beide Halbzellenpotenziale.','E(Cu) = 0,34 V + 0,0295 V·lg 0,01; E(Zn) = −0,76 V + 0,0295 V·lg 0,1; U = E(Kathode) − E(Anode).','E(Cu) = 0,281 V; E(Zn) = −0,790 V; U = 1,07 V.']},
+{t:'num',b:2,z:3,q:'Ag/Ag⁺-Konzentrationselement mit c₁ = 0,001 mol/L und c₂ = 0,1 mol/L. Berechne U.',a:.118,tol:.01,h:['Beide Halbzellen sind gleich: E° kürzt sich.','U = 0,059 V/z · lg(c₂/c₁) mit z = 1.','U = 0,059 V · lg 100 = 0,118 V.']},
+{t:'num',b:2,z:2,q:'Berechne E(H₂/H⁺) bei pH 7 und p(H₂) = p°.',a:-.41,tol:.01,h:['E° = 0 V; c(H⁺) steht quadratisch im Bruch, z = 2.','E = 0,059 V/2 · lg c²(H⁺) = −0,059 V · pH.','E = −0,059 V · 7 = −0,41 V.']},
+{t:'mc',b:2,z:2,q:'Welche Nernst-Gleichung gilt für MnO₄⁻ + 8 H⁺ + 5 e⁻ ⇌ Mn²⁺ + 4 H₂O?',o:['E = 1,51 V + (0,059 V/5)·lg[c(MnO₄⁻)·c⁸(H⁺)/c(Mn²⁺)]','E = 1,51 V + (0,059 V/8)·lg[c(MnO₄⁻)·c⁸(H⁺)/c(Mn²⁺)]','E = 1,51 V + (0,059 V/5)·lg[c(MnO₄⁻)·c(H⁺)/c(Mn²⁺)]','E = 1,51 V + (0,059 V/5)·lg[c(Mn²⁺)/(c(MnO₄⁻)·c⁸(H⁺))]'],a:0,f:['','z ist 5 (Elektronen), nicht 8.','Der Koeffizient 8 wird zum Exponenten.','Ox/Red vertauscht.'],h:['Wie viele Elektronen werden übertragen?','Der Koeffizient von H⁺ wird Exponent; H₂O geht mit 1 ein.','z = 5, Exponent 8, Ox im Zähler.']},
+{t:'mc',b:3,z:2,q:'Beurteile: Der pH einer sauren MnO₄⁻/Mn²⁺-Lösung steigt um 1 (Konzentrationen sonst gleich). Wie ändert sich E?',o:['E sinkt um ca. 0,094 V','E sinkt um ca. 0,059 V','E steigt um ca. 0,094 V','E bleibt gleich'],a:0,f:['','Der Faktor 8/5 fehlt.','Vorzeichen: H⁺ steht im Zähler, weniger H⁺ → kleineres E.','H⁺ steht in Q und beeinflusst E.'],h:['Welche Größe steht im Zähler von Q?','ΔE = −(8/5) · 0,059 V · ΔpH.','ΔE = −1,6 · 0,059 V ≈ −0,094 V.']},
+{t:'mc',b:3,z:3,q:'Ein Ag/Ag⁺-Konzentrationselement liefert U = 0,059 V. Wie groß ist das Konzentrationsverhältnis der beiden Halbzellen?',o:['10 : 1','2 : 1','100 : 1','1 : 1'],a:0,f:['','Nicht ln, sondern lg.','z = 1, nicht 2.','Dann wäre U = 0.'],h:['U = 0,059 V/z · lg(c₂/c₁); z = ?','lg(c₂/c₁) = U·z / 0,059 V.','lg(c₂/c₁) = 1, also Verhältnis 10 : 1.']},
+{t:'open',b:3,z:3,q:'Begründe mithilfe der Nernstschen Gleichung, warum die Spannung einer Batterie beim Entladen sinkt.',m:'Beim Entladen sinken die Konzentrationen der Edukte, die der Produkte steigen. Q wächst, daher nimmt E der Zelle nach Nernst ab. Im Gleichgewicht (Q = K) gilt U = 0.',h:['Welche Größe in der Gleichung ändert sich?','Q = c(Produkte)/c(Edukte).','Q wächst → E sinkt → U = 0 bei Q = K.']}];
+let tk=[],ix=0,wr=0;
+function intro(){V('v').innerHTML=`<div class="c"><h2>Lernzielkontrolle</h2><p><b>Ich kann …</b></p><ul>${LZ.map(l=>`<li>${l}</li>`).join('')}</ul><p>${T.length} Aufgaben in den Anforderungsbereichen I (Reproduktion), II (Anwendung) und III (Transfer/Beurteilung). Bei Fehlern erscheinen gestufte Tipps; Punkte gibt es abzüglich Tipps.</p><button onclick="startT(T)">Starten</button></div>`}
+function startT(l){if(l===T)T.forEach(t=>t.s=undefined);tk=sh(l.slice());ix=0;showT()}
+function showT(){if(ix>=tk.length)return fin();const t=tk[ix];wr=0;t.s=undefined;let b='';
+if(t.t=='mc'){t.idx=sh(t.o.map((_,i)=>i));b=t.idx.map(i=>`<button class="s" data-i="${i}">${t.o[i]}</button><br>`).join('')}
+if(t.t=='num')b='<input id="ni" inputmode="decimal" size="7" aria-label="Zahl"> <input id="nu" size="5" placeholder="Einheit" aria-label="Einheit"> <button id="ck">Prüfen</button>';
+if(t.t=='ord'){t.pick=[];b='<ol id="pl"></ol>'+sh(t.o.map((_,i)=>i)).map(i=>`<button class="s" data-i="${i}">${t.o[i]}</button><br>`).join('')+'<button class="s" id="rs">Zurücksetzen</button>'}
+if(t.t=='match'){const R=sh(t.p.map(p=>p[1]));b=t.p.map((p,i)=>`<p>${p[0]} → <select id="m${i}"><option value="">–</option>${R.map(r=>`<option>${r}</option>`).join('')}</select></p>`).join('')+'<button id="ck">Prüfen</button>'}
+if(t.t=='open')b=`<textarea id="ni" rows="4" style="width:100%" aria-label="Antwort"></textarea><button id="ck">Musterlösung zeigen</button><div id="ms" hidden><p><b>Muster:</b> ${t.m}</p><p>Selbsteinschätzung:</p><button data-v="1">vollständig</button><button class="s" data-v=".5">teilweise</button><button class="s" data-v="0">nicht erfüllt</button></div>`;
+V('v').innerHTML=`<div class="c"><small>Aufgabe ${ix+1}/${tk.length} · Anforderungsbereich ${['I','II','III'][t.b-1]}</small><p>${t.q}</p>${b}<p id="fb" role="status"></p><div id="tp"></div></div>`;
+const R=V('v');
+if(t.t=='mc')R.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>ans(+x.dataset.i===t.a,t.f[x.dataset.i]));
+if(t.t=='ord'){R.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{if(t.s!==undefined)return;t.pick.push(+x.dataset.i);V('pl').innerHTML=t.pick.map(i=>`<li>${t.o[i]}</li>`).join('');if(t.pick.length==t.o.length){const ok=t.pick.every((v,k)=>v==k);ans(ok);if(!ok){t.pick=[];V('pl').innerHTML=''}}});V('rs').onclick=()=>{t.pick=[];V('pl').innerHTML=''}}
+if(t.t=='num')V('ck').onclick=()=>{const x=P(V('ni').value),u=V('nu').value.trim().toLowerCase();if(isNaN(x)){V('fb').textContent='Bitte eine Zahl eingeben (Dezimalkomma erlaubt).';return}if(u!='v'){V('fb').textContent=u?'Einheit prüfen: Potenziale und Spannungen werden in V angegeben.':'Bitte die Einheit angeben.';return}ans(Math.abs(x-t.a)<=t.tol)};
+if(t.t=='match')V('ck').onclick=()=>ans(t.p.every((p,i)=>V('m'+i).value==p[1]));
+if(t.t=='open'){V('ck').onclick=()=>{V('ms').hidden=0};R.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{t.s=+x.dataset.v;V('fb').textContent='Gespeichert.';done()})}}
+function ans(ok,x){const t=tk[ix],f=V('fb');if(t.s!==undefined)return;
+if(ok){t.s=Math.max(.25,1-.25*wr);f.innerHTML='<span class="ok">✓ Richtig.</span> '+t.h[2];done()}
+else{wr++;f.innerHTML=`<span class="no">✗ Nicht korrekt.</span> ${x||''} <b>Tipp ${wr}:</b> ${t.h[wr-1]}`;if(wr>=3){t.s=0;done()}}}
+function done(){V('tp').innerHTML=`<button onclick="ix++;showT()">${ix+1<tk.length?'Weiter →':'Zur Auswertung'}</button>`}
+function fin(){const sc=g=>g.reduce((a,t)=>a+(t.s||0),0),tot=sc(T),bar=(l,fn)=>l.map((n,i)=>{const g=T.filter(t=>fn(t)==i),p=Math.round(sc(g)/g.length*100);return`<p>${n}: ${p} %<div class="bar" style="width:${p}%" role="img" aria-label="${p} Prozent"></div></p>`}).join('');
+const lp=LZ.map((_,i)=>{const g=T.filter(t=>t.z==i);return sc(g)/g.length}),w=lp.indexOf(Math.min(...lp));
+V('v').innerHTML=`<div class="c"><h2>Auswertung</h2><p class="big">${F(tot,2)} von ${T.length} Punkten</p><h3>Nach Lernzielen („Ich kann …“)</h3>${bar(LZ,t=>t.z)}<h3>Nach Anforderungsbereichen</h3>${bar(['I Reproduktion','II Anwendung','III Transfer/Beurteilung'],t=>t.b-1)}<p><b>Empfehlung:</b> ${lp[w]>=.85?'Sehr gut, kein Wiederholungsbedarf.':'Wiederhole '+RC[w]+'.'}</p><button onclick="startT(T.filter(t=>t.s<1))" ${T.every(t=>t.s>=1)?'disabled':''}>Nur nicht voll gelöste Aufgaben wiederholen</button><button class="s" onclick="startT(T)">Alles neu</button></div>`}
+go(0);
+</script></body></html>

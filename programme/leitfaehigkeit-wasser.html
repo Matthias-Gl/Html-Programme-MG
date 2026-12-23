@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leitfähigkeit des Wassers – Ionenprodukt und pH-Wert</title>
+<style>
+:root{--bg:#eef4fa;--bg2:#dfeaf6;--cd:#fff;--tx:#17202b;--mu:#5d6b7b;--ac:#1f7ae0;--ln:#cfd9e5;--gr:#1a9a4a;--rd:#e0502b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0e141c;--bg2:#162130;--cd:#1a2432;--tx:#e8eef5;--mu:#9aabbd;--ac:#5aa6ff;--ln:#2e3d50;--gr:#4cd484;--rd:#ff7a54}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg),var(--bg2));min-height:100vh;transition:background .5s,color .5s}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 6px;max-width:1100px;margin:auto}
+h1{margin:0;font-size:clamp(1.3rem,3.5vw,2rem)}.sub,.au,.mu{color:var(--mu)}.sub{margin:2px 0}.au{margin:0;font-size:.85rem}
+#th{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid var(--ln);background:var(--cd);cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px #0002;transition:transform .6s}
+#th svg{width:26px;height:26px}
+nav{display:flex;gap:8px;flex-wrap:wrap;max-width:1100px;margin:8px auto;padding:0 20px}
+nav button{flex:1 1 150px;padding:10px 12px;border:2px solid var(--ln);border-radius:12px;background:var(--cd);color:var(--tx);font:inherit;font-size:.9rem;cursor:pointer;transition:.3s}
+nav button.on{border-color:var(--ac);background:var(--ac);color:#fff;transform:translateY(-2px)}
+main{max-width:1100px;margin:auto;padding:6px 20px 30px;display:grid;gap:14px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:14px;box-shadow:0 8px 24px #0001;transition:background .5s}
+.g{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block}
+.stage{position:relative;border-radius:12px;overflow:hidden}
+#pc{position:absolute;inset:0;clip-path:circle(0% at 50% 50%);transform:scale(.5);transition:clip-path 1.2s cubic-bezier(.6,0,.2,1),transform 1.2s cubic-bezier(.6,0,.2,1);pointer-events:none}
+#pc.on{clip-path:circle(80% at 50% 50%);transform:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button,.go{padding:9px 14px;border:2px solid var(--ln);border-radius:10px;background:var(--cd);color:var(--tx);font:inherit;cursor:pointer;transition:.25s}
+.btns button.on,.go{background:var(--ac);border-color:var(--ac);color:#fff}.btns button:hover,.go:hover{transform:translateY(-2px)}
+.go:disabled{opacity:.4;cursor:default;transform:none}
+.hot{background:var(--rd)!important;border-color:var(--rd)!important;color:#fff!important}
+#gauge{width:100%;max-width:380px;display:block;margin:auto}
+.rd{text-align:center;margin:6px 0}.rd b{font-size:1.2rem}
+.task{border-left:5px solid var(--ac)}.obs{border-left:5px solid var(--gr);min-height:3.2em;animation:fi .6s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hide{display:none!important}
+.blk{animation:fi .7s;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--ln)}
+.q{margin-top:10px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.fb{margin-top:8px;color:var(--gr);font-weight:600}.fb.no{color:var(--rd)}
+.q input{width:80px;padding:7px;border-radius:8px;border:2px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit}
+.eq{overflow:hidden;white-space:nowrap;text-align:center;padding:8px 0;font-family:"Cambria Math",Georgia,serif}
+.eq span{display:inline-block}.gr{color:var(--gr);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 12px;vertical-align:middle}
+</style></head><body>
+<header><div><h1>Leitfähigkeit des Wassers</h1><p class="sub">Vom Messwert zum Ionenprodukt und zum pH-Wert</p><p class="au">Matthias Gleich</p></div>
+<button id="th" aria-label="Hell/Dunkel umschalten"></button></header>
+<nav id="nav"></nav>
+<main>
+<div class="card task" id="task"></div>
+<div class="g" id="lab">
+ <div class="card"><div class="stage"><canvas id="cv" width="480" height="290"></canvas><canvas id="pc" width="480" height="290"></canvas></div>
+  <div class="btns" id="ctl"></div><div class="mu" id="leg" style="margin-top:8px;font-size:.9rem"></div></div>
+ <div class="card"><svg id="gauge" viewBox="0 0 300 190"></svg><div class="rd" id="rd"></div><canvas id="gr" class="hide" width="960" height="600"></canvas></div>
+</div>
+<div class="card obs" id="obs"></div>
+<div class="card hide" id="qz"></div>
+<div class="card hide" id="der"><div id="bl"></div><button class="go" id="nx">Weiter ▸</button></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let step=0,liq='tw',T=25,range=5000,mode=0,sw=false,zoomed=false,pts=[],lastT=25,theme='light',nb=0,qdone=false,col=[200,230,250],swA=-.7,parts=[];
+const LQ={dw:['Destilliertes Wasser',.055,[205,232,255]],tw:['Leitungswasser',500,[196,226,245]],nacl:['Kochsalzlösung (0,01 mol/L)',1180,[214,235,247]],hcl:['Salzsäure (0,01 mol/L)',4120,[232,240,184]]};
+const PK=[[0,14.94],[25,14],[50,13.26],[75,12.7],[100,12.26]],RG=[5000,50,1,.1];
+function pKw(t){for(let i=1;i<5;i++)if(t<=PK[i][0]||i==4){const a=PK[i-1],b=PK[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}}
+function kap(l,t){return l=='dw'?.055*Math.pow(10,(14-pKw(t))/2)*(1+.02*(t-25)):LQ[l][1]*(1+.02*(t-25))}
+const nf=(v,d)=>v.toLocaleString('de-DE',{maximumSignificantDigits:d||3});
+const TASK=["<b>Schritt 1:</b> Schließe den Schalter und miss die Leitfähigkeit der Flüssigkeiten. Klicke auf eine Lösung im Becherglas, um in die Teilchenebene zu zoomen.","<b>Schritt 2:</b> Schließe den Schalter und erhöhe die Empfindlichkeit des Zeigerinstruments schrittweise. Wird auch destilliertes Wasser nachweisbar leitfähig?","<b>Schritt 3:</b> Erwärme das destillierte Wasser und lass es wieder abkühlen. Wie hängt die Leitfähigkeit von der Temperatur ab?","<b>Schritt 4:</b> Leite aus den Beobachtungen Schritt für Schritt die Autoprotolyse, das Ionenprodukt und den pH-Wert her."];
+function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$('#th').innerHTML=t=='light'?'<svg viewBox="0 0 24 24" fill="none" stroke="#e8a400" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#ffd54a"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#cfd8ff" stroke="#8fa0ff" stroke-width="1.5"/></svg>'}
+$('#th').onclick=()=>{const b=$('#th');b.style.transform='rotate(360deg)';setTimeout(()=>b.style.transform='',650);setTheme(theme=='light'?'dark':'light')};setTheme('light');
+['1 · Messen','2 · Empfindlicher','3 · Temperatur','4 · Herleitung'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(i);$('#nav').appendChild(b)});
+// Messgerät
+const gs=$('#gauge');
+(function(){let s='<defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cd)"/><stop offset="1" stop-color="var(--bg2)"/></linearGradient></defs><rect x="4" y="4" width="292" height="182" rx="16" fill="url(#gg)" stroke="var(--ln)" stroke-width="2"/>';
+ for(let i=0;i<=50;i++){const a=(-55+110*i/50)*Math.PI/180,m=i%10==0,r1=m?96:101;s+=`<line x1="${150+112*Math.sin(a)}" y1="${160-112*Math.cos(a)}" x2="${150+r1*Math.sin(a)}" y2="${160-r1*Math.cos(a)}" stroke="var(--tx)" stroke-width="${m?2:1}"/>`}
+ for(let i=0;i<=5;i++){const a=(-55+22*i)*Math.PI/180;s+=`<text id="t${i}" x="${150+80*Math.sin(a)}" y="${163-80*Math.cos(a)}" font-size="10" text-anchor="middle" fill="var(--tx)"></text>`}
+ s+='<text x="150" y="122" font-size="11" text-anchor="middle" fill="var(--mu)">κ in µS/cm</text><text x="150" y="182" font-size="10" text-anchor="middle" fill="var(--mu)" id="rl"></text><g id="nd" style="transform-origin:150px 160px;transition:transform 1.4s cubic-bezier(.2,1.5,.4,1)"><line x1="150" y1="168" x2="150" y2="62" stroke="var(--rd)" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="150" cy="160" r="7" fill="var(--tx)"/>';gs.innerHTML=s})();
+function needle(){const k=kap(liq,T),d=sw?Math.min(k/range,1.05):0;
+ $('#nd').style.transform=`rotate(${-55+110*d}deg)`;$('#nd').style.transitionDuration=step==2?'.25s':'1.4s';
+ for(let i=0;i<=5;i++)$('#t'+i).textContent=nf(range*i/5,2);$('#rl').textContent='Messbereich: '+nf(range,2)+' µS/cm';
+ const rv=Math.round(Math.min(k/range,1)*100)/100*range;
+ $('#rd').innerHTML=!sw?'Schalter offen – kein Messwert':k/range>1.05?'<b style="color:var(--rd)">Überlauf</b> – Messbereich zu klein':'Ablesung: <b>'+nf(rv,2)+' µS/cm</b>'+(step==2?' · T = <b>'+T.toFixed(0)+' °C</b>':'')}
+function say(t){const o=$('#obs');o.innerHTML=sb(t);o.style.animation='none';void o.offsetWidth;o.style.animation=''}
+// Navigation und Steuerung
+function go(i){step=i;mode=0;zoom(false);qdone=false;$('#qz').classList.add('hide');document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',j==i));
+ $('#task').innerHTML=TASK[i];$('#lab').classList.toggle('hide',i==3);$('#der').classList.toggle('hide',i!=3);$('#obs').classList.toggle('hide',i==3);$('#gr').classList.toggle('hide',i!=2);
+ liq='dw';T=25;pts=[];lastT=25;range=i==2?1:5000;ctl();
+ say(['Schalter schließen und eine Flüssigkeit wählen.','Messbereich 5000 µS/cm: Schließe den Schalter, dann erhöhe die Empfindlichkeit.','Schließe den Schalter und starte den Brenner.',''][i]);
+ if(i==3){$('#bl').innerHTML='';nb=0;addBlock()}needle()}
+function ctl(){const c=$('#ctl');c.innerHTML='';
+ const add=(t,f,on,cl)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(on)b.className='on';if(cl)b.className=cl;c.appendChild(b);return b};
+ if(zoomed){add('◂ Zurück zur Stoffebene',()=>{zoom(false);ctl()},0,'go');return}
+ add(sw?'Schalter öffnen':'Schalter schließen',togSw,sw);
+ if(step==0)Object.keys(LQ).forEach(k=>add(LQ[k][0],()=>{liq=k;ctl();needle();say(k=='dw'?'Zeiger bleibt bei 0: keine messbare Leitfähigkeit.':{tw:'Kleiner Ausschlag. Klicke auf die Lösung im Becherglas und zoome in die Teilchenebene.',nacl:'Deutlicher Ausschlag. Klicke auf die Lösung und zoome hinein.',hcl:'Großer Ausschlag. Klicke auf die Lösung und zoome hinein.'}[k])},k==liq));
+ if(step==1)add('Empfindlichkeit erhöhen ▸',()=>{const i=RG.indexOf(range);if(i<3){range=RG[i+1];needle();say(['','Kein Ausschlag erkennbar.','Der Zeiger bewegt sich leicht!','Deutlicher Ausschlag: Auch destilliertes Wasser leitet.'][i+1]);chk2()}},0,'go');
+ if(step==2){add('Erwärmen',()=>{mode=1;say('Der Brenner heizt …')},0,'hot');add('Abkühlen',()=>{mode=-1;say('Das Wasser kühlt ab …')});add('Stopp',()=>mode=0);add('Weiter zur Herleitung ▸',()=>go(3),0,'go')}}
+function togSw(){sw=!sw;ctl();needle();say(sw?'Der Stromkreis ist geschlossen.':'Der Stromkreis ist unterbrochen.');chk2()}
+function chk2(){if(step==1&&range==.1&&sw&&!qdone){qdone=true;setTimeout(()=>{const q=$('#qz');q.classList.remove('hide');q.innerHTML='<b>Wenn destilliertes Wasser eine – wenn auch sehr geringe – Leitfähigkeit zeigt, müssen <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u> vorhanden sein.</b><div class="btns"></div>';
+ const i=document.createElement('input'),b=document.createElement('button'),f=document.createElement('div');i.placeholder='Antwort eintragen';i.style.cssText='padding:8px;border-radius:8px;border:2px solid var(--ln);background:var(--cd);color:var(--tx);font:inherit';b.textContent='Prüfen';f.className='fb';
+ const chk=()=>{const v=i.value.trim().toLowerCase();if(v.startsWith('ion')||v.startsWith('ladungstr')){q.classList.add('hide');say(v.startsWith('ion')?'Richtig: Ionen. Wir zoomen in die Teilchenebene.':'Richtig – und zwar Ionen. Wir zoomen in die Teilchenebene.');zoom(true);ctl()}else{f.className='fb no';f.textContent='Noch nicht – welche Teilchen transportieren in Flüssigkeiten den Strom?'}};b.onclick=chk;i.onkeydown=e=>{if(e.key=='Enter')chk()};q.lastChild.append(i,b);q.append(f)},1800)}}
+// Teilchenebene
+const IC={ca:['#ffe0b0','#ff9a2e','#a85a00'],an:['#c0f2d0','#2fb86a','#14653a'],h3:['#ffb8aa','#e0402a','#7a1608'],oh:['#bcd6ff','#3a7be0','#133d80'],na:['#e4d0ff','#8a5bd6','#40227a'],hc:['#b8ecf2','#2aa5b8','#10606c']};
+const TY={tw:[['Ca²⁺',1,10,'ca',1],['Na⁺',1,7,'na',1],['HCO₃⁻',-1,10,'hc',1],['Cl⁻',-1,9,'an',2]],nacl:[['Na⁺',1,7,'na',8],['Cl⁻',-1,9,'an',8]],hcl:[['H₃O⁺',1,9,'h3',8],['Cl⁻',-1,9,'an',8]],dw:[['H₃O⁺',1,9,'h3',2],['OH⁻',-1,8,'oh',2]]};
+function zoom(on){zoomed=on;$('#pc').classList.toggle('on',on);
+ if(on){parts=[];TY[liq].forEach(t=>{for(let i=0;i<t[4];i++)parts.push({x:40+Math.random()*400,y:40+Math.random()*200,t,u:t[0].startsWith('H₃')?2.2:t[0]=='OH⁻'?1.6:1})});
+  for(let i=0;i<30;i++)parts.push({x:30+Math.random()*420,y:35+Math.random()*210,w:1,a:Math.random()*6});
+  $('#leg').innerHTML='Teilchenebene: '+TY[liq].map(t=>`<span class="dot" style="background:${IC[t[3]][1]}"></span>${t[0]}`).join('');$('#leg').innerHTML=sb($('#leg').innerHTML)}
+ else $('#leg').innerHTML=''}
+function sph(c,x,y,r,k,lab){const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,k[0]);g.addColorStop(.55,k[1]);g.addColorStop(1,k[2]);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ if(lab){c.fillStyle='#fff';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText(lab,x,y+3.5)}}
+const WK=['#ffc4b8','#e8553c','#8a2414'],HK=['#ffffff','#e6ecf3','#94a2b3'];
+const pc=$('#pc').getContext('2d');
+function pdraw(t){const c=pc,dk=theme=='dark',pl=Math.sin(t*2.8)>0?1:-1;
+ const g=c.createLinearGradient(0,0,0,290);g.addColorStop(0,dk?'#12304a':'#dff0ff');g.addColorStop(1,dk?'#0b1c2e':'#b9dcf7');c.fillStyle=g;c.fillRect(0,0,480,290);
+ [[0,pl],[468,-pl]].forEach(([x,s])=>{c.fillStyle=sw?(s>0?'#e0502b':'#2f7be0'):'#8d9bab';c.fillRect(x,0,12,290);if(sw){c.fillStyle='#fff';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText(s>0?'+':'−',x+6,150)}});
+ parts.forEach(p=>{if(p.w){p.x+=(Math.random()-.5)*1.2;p.y+=(Math.random()-.5)*1.2;p.a+=.02;p.x=Math.max(24,Math.min(456,p.x));p.y=Math.max(30,Math.min(250,p.y));
+  [-1,1].forEach(s=>{const hx=p.x+Math.cos(p.a+s*.9)*9,hy=p.y+Math.sin(p.a+s*.9)*9;c.strokeStyle='#9aa7b5';c.lineWidth=1.5;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(hx,hy);c.stroke();sph(c,hx,hy,3,HK)});sph(c,p.x,p.y,5.5,WK);return}
+  p.x+=(sw?p.t[1]*pl*p.u*1.3:0)+(Math.random()-.5)*1.6;p.y+=(Math.random()-.5)*1.6;p.x=Math.max(26,Math.min(454,p.x));p.y=Math.max(32,Math.min(250,p.y));sph(c,p.x,p.y,p.t[2],IC[p.t[3]],p.t[0]=='Ca²⁺'?'2+':p.t[1]>0?'+':'−')})}
+// Stoffebene
+const cx=$('#cv').getContext('2d');
+function cell(t){const c=cx,dk=theme=='dark',ly=100;c.clearRect(0,0,480,290);col=col.map((v,i)=>v+(LQ[liq][2][i]-v)*.08);const rgb=col.map(Math.round).join(',');
+ const bp=()=>{c.beginPath();c.moveTo(100,40);c.lineTo(100,240);c.quadraticCurveTo(100,262,122,262);c.lineTo(358,262);c.quadraticCurveTo(380,262,380,240);c.lineTo(380,40)};
+ c.fillStyle=dk?'#0007':'#1a2a3c26';c.beginPath();c.ellipse(240,268,150,9,0,0,7);c.fill();
+ c.save();bp();c.clip();let g=c.createLinearGradient(0,ly,0,262);g.addColorStop(0,`rgba(${rgb},${dk?.5:.75})`);g.addColorStop(1,`rgba(${rgb},${dk?.8:1})`);c.fillStyle=g;
+ c.beginPath();c.moveTo(90,ly);for(let x=90;x<=390;x+=10)c.lineTo(x,ly+Math.sin(x/18+t*2)*1.6);c.lineTo(390,300);c.lineTo(90,300);c.fill();
+ c.fillStyle='#ffffff40';c.beginPath();c.ellipse(240,ly,140,5,0,0,7);c.fill();
+ // Elektroden (Graphit)
+ [190,290].forEach(x=>{const e=c.createLinearGradient(x,0,x+12,0);e.addColorStop(0,'#59606a');e.addColorStop(.4,'#2b3038');e.addColorStop(1,'#4a515b');c.fillStyle=e;c.fillRect(x,44,12,160);c.fillStyle=`rgba(${rgb},.3)`;c.fillRect(x,ly,12,104)});
+ // Thermometer
+ c.fillStyle=dk?'#e8eef5':'#fff';c.strokeStyle=dk?'#e8eef5':'#17202b';c.lineWidth=1.5;c.fillRect(133,52,14,152);c.strokeRect(133,52,14,152);c.fillStyle='#e0402a';const h=14+(T-20)/80*130;c.fillRect(137,204-h,6,h);c.beginPath();c.arc(140,208,9,0,7);c.fill();c.stroke();c.fillStyle=dk?'#e8eef5':'#17202b';c.font='9px sans-serif';c.textAlign='left';for(let k=20;k<=100;k+=20){const yy=204-(14+(k-20)/80*130);c.beginPath();c.moveTo(147,yy);c.lineTo(152,yy);c.stroke();c.fillText(k,154,yy+3)}c.textAlign='center';
+ if(T>55)for(let i=0;i<7;i++){const bx=125+i*38+Math.sin(t*3+i)*5,by=250-((t*40+i*41)%150);if(by>ly){c.strokeStyle='#ffffffaa';c.beginPath();c.arc(bx,by,2.5+i%3,0,7);c.stroke()}}
+ c.restore();
+ const gl=c.createLinearGradient(100,0,380,0);gl.addColorStop(0,dk?'#c8d8ea':'#6f879f');gl.addColorStop(.5,dk?'#7d93aa':'#a9bccf');gl.addColorStop(1,dk?'#c8d8ea':'#6f879f');c.strokeStyle=gl;c.lineWidth=3;bp();c.stroke();c.beginPath();c.ellipse(240,40,140,6,0,0,7);c.stroke();
+ c.strokeStyle='#ffffff90';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(112,70);c.lineTo(112,225);c.stroke();c.lineCap='butt';
+ // Brenner
+ if(mode>0){for(let i=0;i<5;i++){const fx=190+i*25,fh=15+Math.sin(t*14+i*2)*4,fg=c.createRadialGradient(fx,284,1,fx,282,fh);fg.addColorStop(0,'#fff7c0');fg.addColorStop(.5,'#ff9a2e');fg.addColorStop(1,'#ff9a2e00');c.fillStyle=fg;c.beginPath();c.ellipse(fx,283,7,fh/1.4,0,0,7);c.fill()}}
+ if(mode<0)for(let i=0;i<7;i++){const ix=140+i*32,iy=279+Math.sin(t*2+i)*1.2,ra=Math.sin(t*1.3+i*1.7)*.12;c.save();c.translate(ix,iy);c.rotate(ra);const ig=c.createLinearGradient(-9,-9,9,9);ig.addColorStop(0,'#ffffffee');ig.addColorStop(1,'#9fd8f5cc');c.fillStyle=ig;c.strokeStyle='#5fb4e0';c.lineWidth=1;c.fillRect(-9,-9,18,18);c.strokeRect(-9,-9,18,18);c.strokeStyle='#ffffffcc';c.beginPath();c.moveTo(-5,-5);c.lineTo(-5,3);c.moveTo(-5,-5);c.lineTo(3,-5);c.stroke();c.restore()}
+ // Stromkreis
+ const wc=dk?'#b8c4d0':'#3b4450';c.strokeStyle=wc;c.lineWidth=2;c.beginPath();c.moveTo(196,44);c.lineTo(196,16);c.lineTo(211,16);c.moveTo(233,16);c.lineTo(254,16);c.moveTo(276,16);c.lineTo(296,16);c.lineTo(296,44);c.stroke();
+ c.fillStyle=dk?'#1a2432':'#fff';c.beginPath();c.arc(222,16,11,0,7);c.fill();c.stroke();c.fillStyle=wc;c.font='15px serif';c.textAlign='center';c.fillText('~',222,21);
+ swA+=((sw?0:-.75)-swA)*.2;c.beginPath();c.moveTo(254,16);c.lineTo(254+22*Math.cos(swA),16+22*Math.sin(swA));c.stroke();c.fillStyle=wc;[254,276].forEach(x=>{c.beginPath();c.arc(x,16,3,0,7);c.fill()});
+ 
+ }
+$('#cv').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*480/r.width,y=(e.clientY-r.top)*290/r.height;
+ if(y<34&&x>245&&x<290)togSw();else if(step==0&&liq!='dw'&&y>100&&x>100&&x<380){zoom(true);ctl()}};
+// Auswertung
+const E=s=>`<div class="eq"><span>${s}</span></div>`;
+const B=[
+{h:'<b>1 · Beobachtungen</b><ul><li>Auch destilliertes Wasser leitet bei höchster Empfindlichkeit schwach.</li><li>κ steigt beim Erwärmen und sinkt beim Abkühlen wieder auf den alten Wert.</li></ul>',q:{t:'Was folgt aus diesen Beobachtungen?',o:['Wasser enthält (in sehr geringer Menge) bewegliche Ionen.','Wasser besteht nur aus neutralen Molekülen.','Die Elektroden leiten den Strom selbst.'],ok:0,fb:'Richtig: Ladung kann nur von beweglichen Ladungsträgern transportiert werden. Wasser spaltet sich also selbst teilweise in Ionen.'}},
+{h:'<b>2 · Autoprotolyse</b><canvas id="au" width="900" height="390" style="max-width:360px;margin:0 auto"></canvas>'+E('2 H₂O ⇌ H₃O⁺ + OH⁻'),q:{t:'Mit steigender Temperatur wächst die Ionenkonzentration. Ist die Hinreaktion exotherm oder endotherm?',o:['exotherm','endotherm'],ok:1,fb:'Richtig: endotherm (ΔH > 0). Wärmezufuhr verschiebt das Gleichgewicht nach rechts (Le Chatelier).'}},
+{h:'<b>3 · Massenwirkungsgesetz</b>',q:{t:'Welcher Ausdruck ist das MWG für 2 H₂O ⇌ H₃O⁺ + OH⁻?',o:['K = c(H₃O⁺)·c(OH⁻) / c²(H₂O)','K = c(H₂O) / (c(H₃O⁺)·c(OH⁻))','K = c(H₃O⁺) + c(OH⁻)'],ok:0,fb:'Richtig: Produkte im Zähler, Edukte im Nenner, Koeffizienten als Exponenten.'}},
+{h:'<b>3b · Ionenprodukt K<sub>W</sub></b><div>Nur ein winziger Teil des Wassers reagiert, daher ist c(H₂O) praktisch konstant:</div>'+E('c(H₂O) = 1000 g/L ÷ 18 g/mol ≈ 55,5 mol/L')+E('K · c²(H₂O) = K<sub>W</sub> = c(H₃O⁺) · c(OH⁻)')+'<div>K<sub>W</sub> heißt <b>Ionenprodukt des Wassers</b>.</div>'},
+{h:'<b>4a · Was misst das Gerät?</b><div>Das Gerät misst den Leitwert G = 1/R (Einheit Siemens, 1 S = 1/Ω). Die Zellkonstante l/A der Elektroden (Abstand l, Fläche A) macht daraus die Stoffgröße <b>spezifische Leitfähigkeit κ</b>:</div>'+E('κ = G · l / A')+'<div style="height:16px"></div>'+E('Einheit: S · cm / cm² = S/cm')+'<div>1 µS/cm = 10⁻⁶ S/cm.</div>'},
+{h:'<b>4b · Woher kommt κ?</b><div>Jede Ionensorte trägt zur Leitfähigkeit bei, je mehr Ionen (Konzentration c in mol/cm³) und je beweglicher sie sind (molare Leitfähigkeit Λ in S·cm²/mol):</div>'+E('<b id="k4" class="gr">&nbsp;?&nbsp;</b> = Σ c(i) · Λ(i)'),ok2:()=>{$('#k4').textContent='κ'},q:{t:'Welche Einheit hat das Produkt c · Λ, also die linke Seite der Gleichung?',o:['S/cm','S·cm²/mol','mol/cm³'],ok:0,fb:'Richtig: mol/cm³ · S·cm²/mol = S/cm, also die Einheit von κ.'}},
+{h:'<b>4c · Tabellenwerte (25 °C)</b>'+E('Λ(H₃O⁺) = 349,8 S·cm²/mol   Λ(OH⁻) = 198,6 S·cm²/mol')+'<div>H₃O⁺ ist besonders beweglich (Protonensprung von Molekül zu Molekül).</div>'},
+{h:'<b>4d · Gleichung für reines Wasser</b><div>Laut Reaktionsgleichung entsteht zu jedem H₃O⁺ genau ein OH⁻, also c(H₃O⁺) = c(OH⁻) = c:</div>'+E('κ = c·Λ(H₃O⁺) + c·Λ(OH⁻) = c · ΣΛ')+E('c = κ / ΣΛ')+'<div>ΣΛ = 349,8 + 198,6 = 548,4 S·cm²/mol</div>'},
+{h:'<b>4e · Einsetzen mit Einheiten</b><div>Gemessen (25 °C, höchste Empfindlichkeit): κ = 0,055 µS/cm = 5,5·10⁻⁸ S/cm</div>'+E('c = 5,5·10⁻⁸ S/cm ÷ 548,4 S·cm²/mol = 1,0·10⁻¹⁰ mol/cm³')+'<div>Umrechnung: 1 L = 1000 cm³, also ist die Zahl in mol/L 1000-mal so groß.</div>',q:{t:'c in mol/L = 1,0 · 10^x. Wie groß ist x?',inp:1,ok:-7,fb:'Richtig: c(H₃O⁺) = c(OH⁻) = 1,0·10⁻⁷ mol/L.'}},
+{h:'<b>5 · K<sub>W</sub> und pH-Wert</b>'+E('K<sub>W</sub> = 10⁻⁷ mol/L · 10⁻⁷ mol/L = 1,0·10⁻¹⁴ mol²/L²')+E('pH = −lg c(H₃O⁺) = −lg 10⁻⁷ = <i class="gr">7</i>')+'<div style="height:16px"></div>'+E('pK<sub>W</sub> = pH + pOH = 14')+'<div>Temperatur ändern: <b id="tv">25 °C</b><input type="range" id="ts" min="0" max="100" value="25"><div class="rd" id="kw"></div></div>'}];
+function mkq(el,q,done){const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+q.t+'</b>';const f=document.createElement('div');f.className='btns';const fb=document.createElement('div');
+ const ans=ok=>{fb.className='fb'+(ok?'':' no');fb.innerHTML=ok?q.fb:'Noch nicht – überlege noch einmal.';if(ok){d.querySelectorAll('button,input').forEach(x=>x.disabled=true);done()}};
+ if(q.inp){const i=document.createElement('input');i.type='number';const b=document.createElement('button');b.textContent='Prüfen';b.onclick=()=>ans(+i.value==q.ok);f.append('10^',i,b)}
+ else q.o.forEach((o,k)=>{const b=document.createElement('button');b.innerHTML=o;b.onclick=()=>ans(k==q.ok);f.appendChild(b)});
+ d.append(f,fb);el.appendChild(d)}
+const sb=h=>h.replace(/[₀-₉]+/g,m=>'<sub>'+[...m].map(x=>x.charCodeAt(0)-8320).join('')+'</sub>'),kc=s=>sb(s).replace(/\bK = /g,'K<sub>c</sub> = ').replace(/\bK · /g,'K<sub>c</sub> · ');
+B.forEach(b=>{b.h=kc(b.h);if(b.q){b.q.t=kc(b.q.t);b.q.fb=kc(b.q.fb);if(b.q.o)b.q.o=b.q.o.map(kc)}});
+function addBlock(){const b=B[nb],d=document.createElement('div');d.className='blk';d.innerHTML=b.h;$('#bl').appendChild(d);const last=nb==B.length-1;nb++;
+ $('#nx').classList.toggle('hide',last);$('#nx').disabled=!!b.q;if(b.q)mkq(d,b.q,()=>{$('#nx').disabled=false;if(b.ok2)b.ok2()});
+ if(last){$('#ts').oninput=e=>{const t=+e.target.value,p=pKw(t);$('#tv').textContent=t+' °C';const ex=Math.ceil(p),m=Math.pow(10,ex-p);$('#kw').innerHTML='K<sub>W</sub> = '+m.toFixed(2).replace('.',',')+'·10⁻'+[...String(ex)].map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join('')+' mol²/L² · neutrales Wasser: pH = <b class="gr">'+(p/2).toFixed(2).replace('.',',')+'</b>'};$('#ts').oninput({target:$('#ts')})}
+ fit();d.scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('#nx').onclick=addBlock;
+function fit(){document.querySelectorAll('.eq').forEach(e=>{const s=e.firstChild;e.style.fontSize='26px';const w=e.clientWidth;if(w&&s.offsetWidth>w)e.style.fontSize=Math.max(9,26*w/s.offsetWidth-.5)+'px'})}
+addEventListener('resize',fit);
+// 3D-Autoprotolyse (Kugel-Stab-Modell)
+function ft(c,s,x,y,sz){const a=[];for(let i=0;i<s.length;i++){const ch=s[i];if(ch=='_'||ch=='^')a.push([s[++i],ch]);else a.push([ch,0])}const f=q=>(q[1]?sz*.7:sz)+'px Georgia,serif';let w=0;a.forEach(q=>{c.font=f(q);w+=c.measureText(q[0]).width});let px=x-w/2;c.textAlign='left';a.forEach(q=>{c.font=f(q);c.fillText(q[0],px,y+(q[1]=='_'?sz*.25:q[1]=='^'?-sz*.35:0));px+=c.measureText(q[0]).width})}
+function auDraw(t){const cn=$('#au');if(!cn)return;if(typeof au0=='undefined')window.au0=t;const c=cn.getContext('2d'),dk=theme=='dark',p=((t-window.au0)%16)/16;let d,tr;
+ if(p<.18){d=150-93*p/.18;tr=0}else if(p<.3){d=57;tr=(p-.18)/.12}else if(p<.45){d=57+93*(p-.3)/.15;tr=1}else if(p<.6){d=150-93*(p-.45)/.15;tr=1}else if(p<.72){d=57;tr=1-(p-.6)/.12}else if(p<.9){d=57+93*(p-.72)/.18;tr=0}else{d=150;tr=0}
+ c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,300,130);c.globalAlpha=Math.min(1,(t-window.au0)/.6);
+ const ang=.5*Math.sin(t*.5),ca=Math.cos(ang),sa=Math.sin(ang),c2=Math.cos(.3),s2=Math.sin(.3),ax=-d/2,bx=d/2,ty=Math.max(0,Math.min(1,tr));
+ const P=(x,y,z)=>{const a2=.22*Math.sin(t*.5),k1=Math.cos(a2),k2=Math.sin(a2),k3=Math.cos(.12),k4=Math.sin(.12),X=x*k1+z*k2,Z0=-x*k2+z*k1,Y=y*k3-Z0*k4,Z=y*k4+Z0*k3,s=300/(300-Z);return[150+X*s*1.35,56+Y*s*1.35,s,Z]};
+ const hs=[ax+20,0,5.4],he=[bx-19.3,0,5.4],H=[hs[0]+(he[0]-hs[0])*ty,0,5.4];
+ const A={O:[ax,0,0],Hb:[ax-5,13.7,13.7]},Bm={O:[bx,0,0],Hc:[bx+9.65,16.7,5.4],Hd:[bx+9.65,-16.7,5.4]};
+ const at=[[A.O,18,WK,0],[A.Hb,12,HK,0],[Bm.O,18,WK,0],[Bm.Hc,12,HK,0],[Bm.Hd,12,HK,0],[H,12,HK,1]],tp=ty>0&&ty<1;
+ at.map(a=>({q:P(...a[0]),a})).sort((u,v)=>u.q[3]-v.q[3]).forEach(({q,a})=>{const r=a[1]*q[2]*1.35,hl=a[3]&&tp;sph(c,q[0],q[1],r,a[2]);c.lineWidth=hl?1.6:.8;c.strokeStyle=hl?'#1a9a4a':(dk?'#0b1118':'#4a5560');c.beginPath();c.arc(q[0],q[1],r,0,7);c.stroke();if(hl){c.fillStyle='#1a9a4a';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('+',q[0],q[1]+4)}});
+ const oa=P(...A.O),ob=P(...Bm.O);c.fillStyle=dk?'#e8eef5':'#17202b';ft(c,ty>=1?'OH^−':'H_2O',oa[0],123,13);ft(c,ty>=1?'H_3O^+':'H_2O',ob[0],123,13)}
+function auOld2(t){const cn=$('#au');if(!cn)return;const c=cn.getContext('2d'),dk=theme=='dark',p=(t%11)/11;let d,tr;
+ if(p<.25){d=210-105*p/.25;tr=0}else if(p<.45){d=105;tr=(p-.25)/.2}else if(p<.7){d=105+105*(p-.45)/.25;tr=1}else if(p<.9){d=210-105*(p-.7)/.2;tr=1}else if(p<.97){d=105;tr=1-(p-.9)/.07}else{d=105+105*(p-.97)/.03;tr=0}
+ c.clearRect(0,0,420,230);const ang=.5*Math.sin(t*.5),ca=Math.cos(ang),sa=Math.sin(ang),c2=Math.cos(.3),s2=Math.sin(.3),ax=-d/2,bx=d/2,ty=Math.max(0,Math.min(1,tr));
+ const P=(x,y,z)=>{const X=x*ca+z*sa,Z0=-x*sa+z*ca,Y=y*c2-Z0*s2,Z=y*s2+Z0*c2,s=380/(380-Z*1.2);return[210+X*s*1.2,105+Y*s*1.2,s,Z]};
+ const hs=[ax+36,0,0],he=[bx+10,34.6,0],H=[hs[0]+(he[0]-hs[0])*ty,(he[1])*ty+26*Math.sin(Math.PI*ty),0];
+ const A={O:[ax,0,0],Hb:[ax-9,24.4,24.4]},Bm={O:[bx,0,0],Hc:[bx+10,-17.3,30],Hd:[bx+10,-17.3,-30]};
+ const at=[[A.O,15,WK],[A.Hb,9,HK],[Bm.O,15,WK],[Bm.Hc,9,HK],[Bm.Hd,9,HK],[H,9,HK]],bd=[[A.O,A.Hb],[Bm.O,Bm.Hc],[Bm.O,Bm.Hd],[ty<.5?A.O:Bm.O,H]],it=[];
+ bd.forEach(b=>{const a=P(...b[0]),e=P(...b[1]);it.push({z:(a[3]+e[3])/2-1,f:()=>{c.lineCap='round';c.strokeStyle=dk?'#6f7f90':'#8d9bab';c.lineWidth=8*(a[2]+e[2])/2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.strokeStyle=dk?'#b0bccb':'#d5dde6';c.lineWidth=3*(a[2]+e[2])/2;c.stroke()}})});
+ at.forEach(a=>{const q=P(...a[0]);it.push({z:q[3],f:()=>sph(c,q[0],q[1],a[1]*q[2]*1.15,a[2])})});it.sort((u,v)=>u.z-v.z).forEach(o=>o.f());
+ const sH=P(...hs),eO=P(...Bm.O);if(ty>0&&ty<1){c.strokeStyle='#1a9a4a';c.lineWidth=1.2;c.beginPath();c.moveTo(sH[0],sH[1]-14);c.quadraticCurveTo((sH[0]+eO[0])/2,Math.min(sH[1],eO[1])-62,eO[0]-8,eO[1]-26);c.stroke();c.fillStyle='#1a9a4a';c.beginPath();c.moveTo(eO[0]-8,eO[1]-26);c.lineTo(eO[0]-15,eO[1]-34);c.lineTo(eO[0]-13,eO[1]-24);c.closePath();c.fill()}
+ const oa=P(...A.O),ob=P(...Bm.O);c.fillStyle=dk?'#e8eef5':'#17202b';c.font='14px Georgia,serif';c.textAlign='center';c.fillText(ty>=1?'OH⁻':'H₂O',oa[0],218);c.fillText(ty>=1?'H₃O⁺':'H₂O',ob[0],218)}
+function auOld(t){const cn=$('#au');if(!cn)return;const c=cn.getContext('2d'),dk=theme=='dark',p=(t%10)/10;let d,tr;
+ if(p<.25){d=220-90*p/.25;tr=0}else if(p<.45){d=130;tr=(p-.25)/.2}else if(p<.7){d=130+90*(p-.45)/.25;tr=1}else if(p<.9){d=220-90*(p-.7)/.2;tr=1}else if(p<.97){d=130;tr=1-(p-.9)/.07}else{d=130+90*(p-.97)/.03;tr=0}
+ c.clearRect(0,0,420,230);const ang=t*.45,ca=Math.cos(ang),sa=Math.sin(ang),ax=-d/2,bx=d/2,ty=Math.max(0,Math.min(1,tr));
+ const P=(x,y,z)=>{const X=x*ca+z*sa,Z=-x*sa+z*ca,s=380/(380-Z*1.2);return[210+X*s*1.15,105+y*s*1.15,s,Z]};
+ const hs=[ax+30,-20,12],he=[bx-34,-8,6],H=[hs[0]+(he[0]-hs[0])*ty,hs[1]+(he[1]-hs[1])*ty-18*Math.sin(Math.PI*ty),hs[2]+(he[2]-hs[2])*ty];
+ const A={O:[ax,0,0],Hb:[ax-24,22,-10]},Bm={O:[bx,0,0],Hc:[bx+24,-26,10],Hd:[bx+26,24,-8]};
+ const at=[[A.O,15,WK],[A.Hb,9,HK],[Bm.O,15,WK],[Bm.Hc,9,HK],[Bm.Hd,9,HK],[H,9,HK]],bd=[[A.O,A.Hb],[Bm.O,Bm.Hc],[Bm.O,Bm.Hd],[ty<.5?A.O:Bm.O,H]];
+ const it=[];bd.forEach(b=>{const a=P(...b[0]),e=P(...b[1]);it.push({z:(a[3]+e[3])/2-1,f:()=>{c.lineCap='round';c.strokeStyle=dk?'#6f7f90':'#8d9bab';c.lineWidth=8*(a[2]+e[2])/2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.strokeStyle=dk?'#b0bccb':'#d5dde6';c.lineWidth=3*(a[2]+e[2])/2;c.stroke()}})});
+ at.forEach(a=>{const q=P(...a[0]);it.push({z:q[3],f:()=>sph(c,q[0],q[1],a[1]*q[2]*1.1,a[2])})});
+ it.sort((u,v)=>u.z-v.z).forEach(o=>o.f());
+ const sH=P(...hs),eO=P(...Bm.O);
+ if(ty>0&&ty<1){c.strokeStyle='#1a9a4a';c.lineWidth=1.2;c.beginPath();c.moveTo(sH[0],sH[1]-14);c.quadraticCurveTo((sH[0]+eO[0])/2,Math.min(sH[1],eO[1])-60,eO[0]-8,eO[1]-24);c.stroke();c.fillStyle='#1a9a4a';c.beginPath();c.moveTo(eO[0]-8,eO[1]-24);c.lineTo(eO[0]-15,eO[1]-32);c.lineTo(eO[0]-13,eO[1]-22);c.closePath();c.fill()}
+ const oa=P(...A.O),ob=P(...Bm.O);c.fillStyle=dk?'#e8eef5':'#17202b';c.font='14px Georgia,serif';c.textAlign='center';c.fillText(ty>=1?'OH⁻':'H₂O',oa[0],214);c.fillText(ty>=1?'H₃O⁺':'H₂O',ob[0],214)}
+// Hauptschleife
+let lt=0;
+function loop(ms){const t=ms/1000,dt=Math.min(.05,t-lt);lt=t;
+ if(step==2&&mode){const o=T;T=Math.max(25,Math.min(95,T+mode*(mode>0?5:3.5)*dt));if(T!=o){needle();if(Math.abs(T-lastT)>=1){pts.push({t:T,k:kap('dw',T),d:mode});lastT=T}}
+  if(T>=95&&mode>0){mode=0;say('Beim Erwärmen steigt κ stark an. Jetzt abkühlen!')}
+  if(T<=25&&mode<0){mode=0;say('Beim Abkühlen sinkt κ auf den Ausgangswert: Der Vorgang ist reversibel (Hin- und Rückweg auf einer Kurve).')}}
+ if(step<3){cell(t);if(zoomed)pdraw(t)}if(step==2)graph();if(step==3)auDraw(t);
+ requestAnimationFrame(loop)}
+const gc=$('#gr').getContext('2d');
+function graph(){const c=gc,X=t=>44+(t-20)/80*260,Y=k=>170-k*150;c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,320,200);c.strokeStyle='#8899aa';c.fillStyle=theme=='dark'?'#9aabbd':'#5d6b7b';c.font='10px sans-serif';c.textAlign='center';
+ c.beginPath();c.moveTo(44,10);c.lineTo(44,170);c.lineTo(306,170);c.stroke();
+ for(let t=20;t<=100;t+=20)c.fillText(t,X(t),184);for(let k=0;k<=1;k+=.25)c.fillText(nf(k,2),30,Y(k)+3);
+ c.fillText('T in °C',175,198);c.save();c.translate(9,90);c.rotate(-Math.PI/2);c.fillText('κ in µS/cm',0,0);c.restore();
+ c.lineWidth=.8;pts.forEach((p,i)=>{c.strokeStyle=p.d>0?'#e0502b':'#2f7be0';c.setLineDash(p.d>0?[]:[4,3]);if(i&&pts[i-1].d==p.d){c.beginPath();c.moveTo(X(pts[i-1].t),Y(pts[i-1].k));c.lineTo(X(p.t),Y(p.k));c.stroke()}});c.setLineDash([]);const ld=mode||(pts.length?pts[pts.length-1].d:1);c.fillStyle=ld>0?'#e0502b':'#2f7be0';c.beginPath();c.arc(X(T),Y(kap('dw',T)),3.6,0,7);c.fill()}
+go(0);requestAnimationFrame(loop);
+</script></body></html>

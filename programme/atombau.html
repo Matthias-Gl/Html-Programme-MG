@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atombau – Energiestufen- und Schalenmodell</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--tx:#1b2540;--mu:#5d6a88;--ln:#c3cfe6;--ac:#2f6df6;--el:#2f7df6;--out:#ff8a1f;--sh:#12a67a;--core:#8a5cf6;--nu:#e5484d;--ok:#12a150;--er:#d93a3a;--sd:0 8px 28px rgba(40,70,140,.13);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#0d1324;--card:#172039;--tx:#e8eeff;--mu:#9aa8cc;--ln:#2c3a5e;--ac:#6c9bff;--el:#5aa2ff;--out:#ffa94d;--sh:#3fd6a5;--core:#b08cff;--nu:#ff6b6f;--ok:#3ddc84;--er:#ff7070;--sd:0 8px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));transition:background .5s,color .5s;overflow:hidden}
+body::before,body::after{content:"";position:fixed;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.35;z-index:-1;pointer-events:none;animation:fl 18s ease-in-out infinite alternate}
+body::before{background:#5b8cff;top:-18vmax;left:-14vmax}body::after{background:#ff9a5b;bottom:-20vmax;right:-14vmax;animation-delay:-8s}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.wrap{max-width:900px;margin:0 auto;padding:8px 12px;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+h1{font-size:1.05rem;margin:0;line-height:1.2}h1 small{display:block;font-weight:500;color:var(--mu);font-size:.8rem;margin-top:2px}
+#th{width:40px;height:40px;border-radius:50%;border:2px solid var(--ln);background:var(--card);box-shadow:var(--sd);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--out);transition:transform .6s cubic-bezier(.3,1.6,.5,1),border-color .3s}
+[data-theme=dark] #th{color:#ffd66b}#th:hover{border-color:var(--ac)}#th svg{width:26px;height:26px}
+.seg{display:flex;background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:3px;box-shadow:var(--sd);flex:1;min-width:0}
+.seg button{flex:1;border:0;background:none;color:var(--mu);font:600 .85rem inherit;font-family:inherit;padding:7px 4px;border-radius:999px;cursor:pointer;transition:.3s}
+.seg button.on{background:linear-gradient(135deg,#2f6df6,#7a5cf6);color:#fff;box-shadow:0 4px 14px rgba(70,90,246,.4)}
+.bar{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;margin:2px 0 6px}
+.st{flex:1;text-align:center;font-size:.72rem;color:var(--mu);position:relative;padding-top:9px}
+.st::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;border-radius:5px;background:var(--ln);transition:.5s}
+.st.on::before{background:linear-gradient(90deg,#2f6df6,#7a5cf6)}.st.on{color:var(--tx);font-weight:700}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:10px 12px;box-shadow:var(--sd);margin-bottom:8px;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.task{font-size:.95rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}.task .row{margin-top:0}.task b{color:var(--ac)}
+.btn{border:0;border-radius:14px;padding:8px 12px;font:700 .82rem inherit;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(135deg,#2f6df6,#7a5cf6);box-shadow:0 5px 16px rgba(70,90,246,.35);transition:transform .15s}
+.btn:active{transform:scale(.96)}.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.inp{display:flex;align-items:center;gap:8px;margin:8px 0}.inp label{min-width:96px;font-weight:600}
+.inp button{width:38px;height:38px;border-radius:50%;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:1.2rem;cursor:pointer}
+.inp output{min-width:44px;text-align:center;font-size:1.4rem;font-weight:800}
+.msg{margin-top:6px;padding:7px 10px;border-radius:12px;font-size:.85rem;display:none}
+.msg.ok{display:block;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.msg.er{display:block;background:color-mix(in srgb,var(--er) 15%,transparent);color:var(--er);animation:sh .4s}
+.msg.in{display:block;background:color-mix(in srgb,var(--ac) 13%,transparent)}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pool{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-height:26px}
+.pool i{width:16px;height:16px;border-radius:50%;background:var(--el);box-shadow:0 0 8px var(--el);animation:bob 1.4s ease-in-out infinite}
+.pool i:nth-child(2n){animation-delay:-.5s}@keyframes bob{50%{transform:translateY(-4px)}}
+.mdl{width:100%;flex:1;min-height:0;display:block}
+.el{fill:var(--el);stroke:#fff;stroke-width:1.3;cursor:pointer;filter:drop-shadow(0 0 3px var(--el));transform-box:fill-box;transform-origin:center}
+.el.out{fill:var(--out);filter:drop-shadow(0 0 6px var(--out))}
+.el.new{animation:pop .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(0)}}@keyframes pu{50%{transform:scale(1.18)}}
+.hit{fill:none;stroke:transparent;pointer-events:stroke;cursor:pointer}.hr{fill:transparent;cursor:pointer}
+.nuc{fill:var(--nu);filter:drop-shadow(0 0 8px var(--nu));cursor:pointer;transform-box:fill-box;transform-origin:center;animation:np 2.4s ease-in-out infinite}
+@keyframes np{50%{transform:scale(1.08)}}
+.spin{transform-origin:150px 150px;animation:sp linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.lv{stroke:var(--ln);stroke-width:3;stroke-linecap:round;transition:.4s}.lv.sh{stroke:var(--sh);stroke-width:5;filter:drop-shadow(0 0 5px var(--sh))}
+.sc{fill:none;stroke:color-mix(in srgb,var(--ac) 12%,transparent);stroke-width:24;transition:.4s}.sc[data-l]{cursor:pointer}.sc.sh{stroke:color-mix(in srgb,var(--sh) 30%,transparent)}.so{fill:none;stroke:var(--ln);stroke-width:1.5;pointer-events:none}.so.sh{stroke:var(--sh);stroke-width:3;filter:drop-shadow(0 0 5px var(--sh))}
+.rp{fill:color-mix(in srgb,var(--core) 13%,transparent);stroke:var(--core);stroke-width:2.5;stroke-dasharray:7 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+svg text{fill:var(--tx);font-family:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}.two>div{display:flex;flex-direction:column;min-height:0}.two h3{margin:0 0 4px;font-size:.9rem;text-align:center;color:var(--mu)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.75rem;margin-top:4px}.lg span{display:flex;align-items:center;gap:5px}
+.lg b{width:14px;height:14px;border-radius:50%;display:inline-block}
+#pop{position:fixed;inset:0;z-index:50;background:rgba(10,18,40,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:14px;animation:fi .25s}.pw{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;width:100%;max-width:600px;box-shadow:var(--sd);position:relative;animation:pw2 .35s cubic-bezier(.3,1.4,.5,1)}.x{position:absolute;top:6px;right:12px;border:0;background:none;color:var(--mu);font-size:1.9rem;cursor:pointer;line-height:1}@keyframes fi{from{opacity:0}}@keyframes pw2{from{opacity:0;transform:scale(.9) translateY(20px)}}.pt{display:grid;grid-template-columns:1.5rem repeat(8,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin-top:10px}.pt>*{background:var(--card)}.pt .gh{display:grid;place-items:center;font-size:.7rem;font-weight:700;color:var(--mu);padding:4px 0}.pt>.pc{border:0;border-radius:0;padding:3px 1px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.pc b{font-size:1.05rem;line-height:1.1}.pc i{font-style:normal;font-weight:600;font-size:clamp(6px,1.85vw,10px);line-height:1.1;white-space:nowrap}.kin{width:96px;font:800 1.5rem inherit;font-family:inherit;text-align:center;padding:8px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--tx)}.kin:focus{outline:0;border-color:var(--ac)}
+.pc{border-radius:7px;text-align:center;font-weight:800;font-size:.85rem;line-height:1;padding-top:5px;background:hsl(var(--h) 80% 90%);color:#1b2540;border:1px solid hsl(var(--h) 55% 70%)}
+[data-theme=dark] .pc{background:hsl(var(--h) 40% 24%);color:#e8eeff;border-color:hsl(var(--h) 40% 40%)}
+.pc small{display:block;font-size:.55rem;font-weight:600;opacity:.75;margin-bottom:1px}
+.big{font-size:1.2rem;font-weight:800}.sum{display:grid;gap:2px;font-size:.82rem;margin-top:4px}#app{flex:1;min-height:0;display:flex;flex-direction:column}#app>.card:last-child{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}.pw.ex{display:flex;flex-direction:column;height:min(680px,96dvh);max-width:640px}.exb{font-size:.88rem;margin-top:6px;min-height:5.6em}.two h3 small{display:block;font-weight:400;font-size:.7rem}
+</style></head><body><div class="wrap">
+<header><h1>Atombau: Energiestufen- und Schalenmodell<small>Matthias Gleich</small></h1>
+<button id="th" onclick="tg()" aria-label="Hell/Dunkel umschalten"></button></header>
+<div class="bar"><div class="seg" id="sm"></div><div class="seg" id="sd"></div></div>
+<div id="app"></div></div>
+<script>
+const E=[["H","Wasserstoff"],["He","Helium"],["Li","Lithium"],["Be","Beryllium"],["B","Bor"],["C","Kohlenstoff"],["N","Stickstoff"],["O","Sauerstoff"],["F","Fluor"],["Ne","Neon"],["Na","Natrium"],["Mg","Magnesium"],["Al","Aluminium"],["Si","Silicium"],["P","Phosphor"],["S","Schwefel"],["Cl","Chlor"],["Ar","Argon"],["K","Kalium"],["Ca","Calcium"]];
+const AN={N:"Nitrid",O:"Oxid",F:"Fluorid",P:"Phosphid",S:"Sulfid",Cl:"Chlorid"};
+const IONS=[[3,1],[4,2],[11,1],[12,2],[13,3],[19,1],[20,2],[7,-3],[8,-2],[9,-1],[15,-3],[16,-2],[17,-1]];
+const MAXP=10,CAP=[2,8,8,8],STEPS=["Protonen","Verteilen","Markieren","Vergleich"];
+const conf=n=>{const c=[];let r=n;for(const k of CAP){if(r<=0)break;const t=Math.min(k,r);c.push(t);r-=t}return c};
+const chg=c=>(Math.abs(c)>1?["","","²","³"][Math.abs(c)]:"")+(c>0?"⁺":"⁻");
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let S={mode:"atom",model:"shell",pse:false};
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
+function tg(){const r=document.documentElement,d=r.dataset.theme!=="dark";r.dataset.theme=d?"dark":"light";th(d);try{localStorage.setItem("th",r.dataset.theme)}catch(e){}}
+function th(d){const b=document.getElementById("th");b.innerHTML=d?MOON:SUN;b.style.transform="rotate("+(d?360:0)+"deg)"}
+try{if(localStorage.getItem("th")==="dark"){document.documentElement.dataset.theme="dark"}}catch(e){}
+th(document.documentElement.dataset.theme==="dark");
+function nt(){let Z,c=0;if(S.mode==="atom"){Z=1+Math.floor(Math.random()*20)}else{[Z,c]=IONS[Math.floor(Math.random()*IONS.length)]}
+Object.assign(S,{Z,c,e:Z-c,sym:E[Z-1][0],nm:E[Z-1][1],stage:1,ipv:"",t1:0,t2:0,place:[0],last:null,mk:{eo:0,sh:0,co:0},msg:null});rd()}
+function setM(k,v){S[k]=v;nt()}
+function msg(t,c){S.msg={t,c}}
+function adj(k,d){S[k]=Math.max(0,Math.min(30,S[k]+d));S.msg=null;rd()}
+function c1(){const v=parseInt(S.ipv,10);
+if(isNaN(v)){msg("Gib die Protonenzahl über die Tastatur ein.","in");return rd()}
+if(v===S.Z){S.stage=2;msg("Richtig: "+S.Z+" Protonen. Wie viele Elektronen hat "+(S.mode==="ion"?"das Ion":"das Atom")+"? Verteile sie.","ok");return rd()}
+S.t1++;const L=Math.min(S.t1,3),h=["Noch nicht richtig. Suche das Element (Symbol "+S.sym+") im PSE.","Die Protonenzahl ist die Ordnungszahl, die kleine Zahl im Kästchen des Elements.",S.nm+" ist das "+S.Z+". Element im PSE, die Ordnungszahl ist also "+S.Z+"."];
+msg("Hilfe "+L+"/3: "+h[L-1],"er");rd()}
+function c1old(){const a=S.mode==="ion";
+if(S.ip!==S.Z)msg("Noch nicht richtig. Im PSE entspricht die Ordnungszahl der Protonenzahl.","er");
+else if(a&&S.ie!==S.e)msg("Die Protonenzahl stimmt! Beim Ion gilt: Ladung = Protonen − Elektronen. Überlege neu.","er");
+else{S.stage=2;msg(a?"Richtig! Verteile die "+S.e+" Elektronen.":"Richtig! Das Atom ist neutral: ebenso viele Elektronen wie Protonen ("+S.e+").","ok")}rd()}
+function addL(){if(S.place.length<4)S.place.push(0);else msg("Mehr als 4 sind hier nicht nötig.","er");rd()}
+function remL(){if(S.place.length>1&&S.place[S.place.length-1]===0)S.place.pop();else msg("Nur eine leere letzte Stufe kann entfernt werden.","er");rd()}
+function rst(){S.place=[0];S.last=null;S.msg=null;rd()}
+function c2(){const x=conf(S.e),p=S.place,t=sum(p),bad=[];
+if(t===0){msg("Setze zuerst Elektronen: Klicke auf eine "+W()+".","in");return rd()}
+x.forEach((v,i)=>{if((p[i]||0)!==v)bad.push(i+1)});
+if(t===S.e&&!bad.length&&p.length===x.length&&p.every((v,i)=>v<=CAP[i])){S.stage=3;msg("Perfekt verteilt! Jetzt kennzeichnen.","ok");return rd()}
+S.t2++;const L=Math.min(S.t2,3);let m;
+if(t!==S.e)m=["Die Gesamtzahl der Elektronen stimmt noch nicht.",S.mode==="ion"?"Ladung = Protonen − Elektronen. Positiv heißt: Elektronen abgegeben, negativ: aufgenommen.":"Ein Atom ist nach außen neutral: Elektronenzahl = Protonenzahl ("+S.Z+").","Du brauchst genau "+S.e+" Elektronen. Du hast "+t+" gesetzt ("+(t>S.e?(t-S.e)+" zu viel":(S.e-t)+" zu wenig")+")."][L-1];
+else if(!bad.length)m="Es bleibt eine überflüssige leere "+W()+". Entferne sie.";
+else m=["Die Anzahl stimmt, aber die Verteilung noch nicht.","Fülle von innen nach außen: 1. "+W()+" höchstens 2, 2. und 3. höchstens 8 Elektronen. Prüfe die "+bad[0]+". "+W()+".","Die richtige Verteilung (innen → außen) ist "+x.join(" | ")+"."][L-1];
+msg("Hilfe "+L+"/3: "+m,"er");rd()}
+function c2old(){const x=conf(S.e),p=S.place,left=S.e-sum(p);
+if(left>0){msg("Es sind noch "+left+" Elektronen übrig.","er");return rd()}
+if(p.length>x.length){msg("Eine "+W()+" ist überflüssig und leer. Entferne sie.","er");return rd()}
+const bad=[];x.forEach((v,i)=>{if((p[i]||0)!==v)bad.push(i+1)});
+if(bad.length){msg("Nicht ganz: Prüfe "+(bad.length>1?"die Stufen ":"Stufe ")+bad.join(", ")+". Fülle von innen nach außen (zuerst 2, dann 8 …).","er");return rd()}
+S.stage=3;msg("Perfekt verteilt! Jetzt kennzeichnen.","ok");rd()}
+const W=()=>S.model==="shell"?"Schale":"Energiestufe";
+function clk(ev){const t=ev.target.closest("[data-l],[data-n]");if(!t)return;const l=t.dataset.l!==undefined?+t.dataset.l:-1,isE=t.classList.contains("el"),top=S.place.length-1;
+if(S.stage===2){if(l<0)return;S.msg=null;if(isE){S.place[l]--;S.last=null}else if(S.place[l]>=MAXP)msg("Mehr als "+MAXP+" Elektronen lassen sich hier nicht darstellen.","er");else{S.place[l]++;S.last=[l,S.place[l]-1]}return rd()}
+if(S.stage===2&&0){if(l<0)return;if(isE){S.place[l]--;S.last=null;S.msg=null}
+else if(sum(S.place)>=S.e)msg("Alle Elektronen sind verteilt. Klicke ein Elektron an, um es zu entfernen.","er");
+else if(S.place[l]>=CAP[l])msg("Auf "+(l+1)+". "+W()+" passen hier höchstens "+CAP[l]+" Elektronen.","er");
+else{S.place[l]++;S.last=[l,S.place[l]-1];S.msg=null}return rd()}
+if(S.stage===3){const k=["eo","sh","co"].find(q=>!S.mk[q]);let ok=false,h="";
+if(k==="eo"){ok=isE&&l===top;h="Klicke direkt auf ein Elektron der äußersten "+W()+"."}
+if(k==="sh"){ok=l===top;h="Die "+(S.model==="shell"?"Außenschale":"höchste besetzte Energiestufe")+" ist die äußerste besetzte "+W()+"."}
+if(k==="co"){ok=(l>=0&&l<top&&true)||l<0;h="Der Atomrumpf ist der Kern mit allen inneren "+W()+"n."}
+if(ok){S.mk[k]=1;msg("Richtig!","ok");if(S.mk.eo&&S.mk.sh&&S.mk.co){S.stage=4;msg(null)}}else msg("Nicht ganz. "+h,"er");rd()}}
+function dS(p,o){const R=[44,72,100,128],n=p.length;let s='<svg viewBox="0 0 300 300" class="mdl">';
+if(o.mk.co)s+='<circle class="rp" cx="150" cy="150" r="'+(n>1?(R[n-2]+R[n-1])/2:26)+'"/>';
+p.forEach((k,i)=>{const q=o.mk.sh&&i===n-1?" sh":"";s+='<circle class="sc'+q+'" '+(o.i?'data-l="'+i+'" ':'')+'cx="150" cy="150" r="'+R[i]+'"/><circle class="so'+q+'" cx="150" cy="150" r="'+(R[i]+12)+'"/><circle class="so'+q+'" cx="150" cy="150" r="'+(R[i]-12)+'"/>'});
+p.forEach((k,i)=>{s+='<g'+(o.spin?' class="spin" style="animation-duration:'+(9+i*6)+'s;animation-direction:'+(i%2?"reverse":"normal")+'"':"")+'>';
+for(let j=0;j<k;j++){const a=2*Math.PI*j/k-Math.PI/2+i*.5;s+='<circle class="el'+(o.mk.eo&&i===n-1?" out":"")+(S.last&&S.last[0]===i&&S.last[1]===j&&o.i?" new":"")+'" data-l="'+i+'" cx="'+(150+R[i]*Math.cos(a)).toFixed(1)+'" cy="'+(150+R[i]*Math.sin(a)).toFixed(1)+'" r="7"/>'}s+='</g>'});
+return s+'<circle class="nuc" data-n="1" cx="150" cy="150" r="20"/><text x="150" y="155" text-anchor="middle" font-size="13" font-weight="800" style="fill:#fff;pointer-events:none">'+(o.z||S.Z)+'+</text></svg>'}
+function dE(p,o){const Y=[235,160,105,70],n=p.length;let s='<svg viewBox="0 0 300 318" class="mdl"><line x1="12" y1="262" x2="12" y2="34" stroke="var(--mu)" stroke-width="2"/><path d="M6 42L12 30L18 42z" fill="var(--mu)"/><text x="22" y="34" font-size="13" font-weight="700">E</text>';
+if(o.mk.co)s+='<rect class="rp" x="44" y="'+(n>1?Y[n-2]-24:272)+'" width="252" height="'+(n>1?312-Y[n-2]+24:40)+'" rx="14" '+(n>1?'':'x="120" width="60"')+'/>';
+if(o.mk.co&&n===1)s=s.replace('x="44" y="272" width="252"','x="120" y="270" width="60"');
+p.forEach((k,i)=>{s+='<line class="lv'+(o.mk.sh&&i===n-1?" sh":"")+'" x1="50" x2="290" y1="'+Y[i]+'" y2="'+Y[i]+'"/><text x="46" y="'+(Y[i]+4)+'" text-anchor="end" font-size="11" style="fill:var(--mu)">'+(i+1)+'</text>';
+if(o.i)s+='<rect class="hr" data-l="'+i+'" x="50" y="'+(Y[i]-28)+'" width="240" height="34"/>';
+for(let j=0;j<k;j++)s+='<circle class="el'+(o.mk.eo&&i===n-1?" out":"")+(S.last&&S.last[0]===i&&S.last[1]===j&&o.i?" new":"")+'" data-l="'+i+'" cx="'+(170+(j-(k-1)/2)*Math.min(26,200/k))+'" cy="'+(Y[i]-11)+'" r="9"/>'});
+return s+'<circle class="nuc" data-n="1" cx="150" cy="294" r="16"/><text x="150" y="299" text-anchor="middle" font-size="12" font-weight="800" style="fill:#fff;pointer-events:none">'+(o.z||S.Z)+'+</text></svg>'}
+function pse(){let s='<div class="card pse"><div class="pg">';E.forEach((e,i)=>{const z=i+1;let r,c;if(z===1)[r,c]=[1,1];else if(z===2)[r,c]=[1,18];else if(z<5)[r,c]=[2,z-2];else if(z<11)[r,c]=[2,z+8];else if(z<13)[r,c]=[3,z-10];else if(z<19)[r,c]=[3,z];else[r,c]=[4,z-18];
+const h=[2,10,18].includes(z)?280:[5,14].includes(z)?45:(c<3&&z>2)||z===13?210:z===1?150:150;s+='<div class="pc" style="--h:'+([2,10,18].includes(z)?280:[5,14].includes(z)?45:(c<3&&z>2)||z===13?210:150)+';grid-row:'+r+';grid-column:'+c+'"><small>'+z+'</small>'+e[0]+'</div>'});return s+'</div></div>'}
+function lg(){const m=S.mk;return '<div class="lg">'+(m.eo?'<span><b style="background:var(--out)"></b>Außenelektronen</span>':"")+(m.sh?'<span><b style="background:var(--sh)"></b>'+(S.stage===4?"Außenschale (Schalenmodell) = höchste besetzte Energiestufe (Energiestufenmodell)":S.model==="shell"?"Außenschale":"höchste besetzte Energiestufe")+'</span>':"")+(m.co?'<span><b style="background:var(--core)"></b>Atomrumpf</span>':"")+'</div>'}
+function rd(){document.getElementById("sm").innerHTML=[["atom","Atome"],["ion","Ionen"]].map(a=>'<button class="'+(S.mode===a[0]?"on":"")+'" onclick="setM(\'mode\',\''+a[0]+'\')">'+a[1]+'</button>').join("");
+document.getElementById("sd").innerHTML=[["energy","Energiestufen"],["shell","Schalen"]].map(a=>'<button class="'+(S.model===a[0]?"on":"")+'" onclick="setM(\'model\',\''+a[0]+'\')">'+a[1]+'</button>').join("");
+const a=S.mode==="ion",f=a?S.sym+chg(S.c):S.sym,M=S.msg?'<div class="msg '+S.msg.c+'">'+S.msg.t+'</div>':"";
+let h='<div class="steps">'+STEPS.map((t,i)=>'<div class="st'+(S.stage>i?" on":"")+'">'+t+'</div>').join("")+'</div>';
+h+='<div class="card task">'+(a?'Ion: <b class="big">'+f+'</b> ('+(S.c>0?S.nm:AN[S.sym])+'-Ion)':'Atom: <b class="big">'+S.nm+'</b> ('+S.sym+')')+'<div class="row"><button class="btn g" onclick="pop(1)">PSE einblenden</button><button class="btn g" onclick="exo()">Beispiel einblenden</button><button class="btn g" onclick="nt()">Neue Aufgabe</button></div></div>';
+if(S.stage===1){h+=`<div class="card"><b>Schritt 1:</b> Bestimme mit dem PSE die Protonenzahl und tippe sie ein.<div class="inp"><label for="ki">Protonen</label><input id="ki" class="kin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${S.ipv}" oninput="S.ipv=this.value.replace(/\\D/g,'');this.value=S.ipv" onkeydown="if(event.key==='Enter')c1()"></div><div class="row"><button class="btn" onclick="c1()">Prüfen</button></div>${M}</div>`}
+if(0){h+='<div class="card"><b>Schritt 1:</b> Bestimme mit dem PSE die Teilchenzahlen.<div class="inp"><label>Protonen</label><button onclick="adj(\'ip\',-1)">−</button><output>'+S.ip+'</output><button onclick="adj(\'ip\',1)">+</button></div>'+(a?'<div class="inp"><label>Elektronen</label><button onclick="adj(\'ie\',-1)">−</button><output>'+S.ie+'</output><button onclick="adj(\'ie\',1)">+</button></div>':"")+'<div class="row"><button class="btn" onclick="c1()">Prüfen</button></div>'+M+'</div>'}
+if(S.stage===2||S.stage===3){const left=S.e-sum(S.place),o={mk:S.mk,i:true};
+h+='<div class="card">'+(S.stage===2?'<b>Schritt 2:</b> Wie viele Elektronen hat '+(a?"das Ion":"das Atom")+'? Klicke auf eine '+W()+', um ein Elektron zu setzen; ein Klick auf ein Elektron entfernt es.<div style="margin-top:6px;color:var(--mu);font-size:.85rem">Gesetzte Elektronen: <b>'+sum(S.place)+'</b></div>':'<b>Schritt 3:</b> '+(!S.mk.eo?"Klicke auf die <b>Außenelektronen</b>.":!S.mk.sh?(S.model==="shell"?"Klicke auf die <b>Außenschale</b>.":"Klicke auf die <b>höchste besetzte Energiestufe</b>."):"Klicke auf den <b>Atomrumpf</b> (Kern und innere "+W()+"n)."))+(S.model==="shell"?dS(S.place,o):dE(S.place,o))+lg()+(S.stage===2?'<div class="row"><button class="btn g" onclick="addL()">+ '+W()+'</button><button class="btn g" onclick="remL()">− '+W()+'</button><button class="btn g" onclick="rst()">Zurücksetzen</button><button class="btn" onclick="c2()">Prüfen</button></div>':"")+M+'</div>'}
+if(S.stage===4){const p=conf(S.e),o={mk:S.mk,spin:true};
+h+='<div class="card"><div class="msg ok" style="display:block;margin:0 0 8px">Geschafft! Beide Modelle im Vergleich:</div><div class="two"><div><h3>Energiestufenmodell</h3>'+dE(p,o)+'</div><div><h3>Schalenmodell</h3>'+dS(p,o)+'</div></div>'+lg()+'<div class="sum"><div><b>'+f+'</b>: '+S.Z+' Protonen · '+S.e+' Elektronen · '+p.length+' '+(p.length>1?"Schalen":"Schale")+'</div><div>Elektronen je Schale: <b>'+p.join(" | ")+'</b></div><div>Außenelektronen: <b>'+p[p.length-1]+'</b>'+(a?" (volle Außenschale, Edelgaskonfiguration)":"")+'</div></div><div class="row"><button class="btn" onclick="nt()">Nächste Aufgabe</button></div></div>'}
+document.getElementById("app").innerHTML=h;document.querySelectorAll(".mdl").forEach(s=>s.addEventListener("click",clk));if(S.stage===1&&!document.getElementById("pop")){const k=document.getElementById("ki");k&&k.focus()}}
+function pop(o){let p=document.getElementById("pop");if(p)p.remove();if(!o)return;
+const pos=z=>z===1?[1,1]:z===2?[1,8]:z<11?[2,z-2]:z<19?[3,z-10]:[4,z-18],hue=z=>[2,10,18].includes(z)?280:[5,14].includes(z)?45:[1,6,7,8,9,15,16,17].includes(z)?150:210;
+let s='<div id="pop" onclick="if(event.target===this)pop(0)"><div class="pw"><button class="x" onclick="pop(0)" aria-label="Schließen">×</button><b>Periodensystem (Hauptgruppen)</b><div class="pt"><span></span>'+["I","II","III","IV","V","VI","VII","VIII"].map(g=>'<span class="gh">'+g+'</span>').join("");
+for(let r=1;r<=4;r++){s+='<span class="gh">'+r+'</span>';for(let c=1;c<=8;c++){const i=E.findIndex((e,k)=>{const q=pos(k+1);return q[0]===r&&q[1]===c});s+=i<0?'<span></span>':'<div class="pc" style="--h:'+hue(i+1)+'"><small>'+(i+1)+'</small><b>'+E[i][0]+'</b><i>'+E[i][1]+'</i></div>'}}
+document.body.insertAdjacentHTML("beforeend",s+'</div></div></div>')}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")pop(0)});
+let X=0;const XS=[["1 · Protonen","Im PSE hat Magnesium (Mg) die Ordnungszahl 12. Sie gibt die Zahl der Protonen im Kern an: 12 Protonen.",[],0],["2 · Erste Stufe bzw. Schale","Das Atom ist neutral, hat also auch 12 Elektronen. Die 1. Energiestufe bzw. Schale nimmt höchstens 2 Elektronen auf.",[2],0],["3 · Zweite Stufe bzw. Schale","Die 2. Energiestufe bzw. Schale nimmt höchstens 8 Elektronen auf.",[2,8],0],["4 · Dritte Stufe bzw. Schale","Die restlichen 2 Elektronen kommen in die 3. Energiestufe bzw. Schale: 2 | 8 | 2.",[2,8,2],0],["5 · Kennzeichnen","Außenelektronen: die 2 Elektronen der Außenschale bzw. der höchsten besetzten Energiestufe. Atomrumpf: Kern und innere Schalen bzw. Stufen (2 | 8).",[2,8,2],1],["6 · Das Ion Mg²⁺","Mg gibt 2 Außenelektronen ab: 12 Protonen, 10 Elektronen (2 | 8), zweifach positiv geladen. Die 2. Schale ist jetzt die Außenschale.",[2,8],1]];
+function exo(){X=0;ex(0)}
+function ex(d){X=Math.max(0,Math.min(XS.length-1,X+d));const [t,x,p,m]=XS[X],o={mk:m?{eo:1,sh:1,co:1}:{eo:0,sh:0,co:0},z:12},last=X===XS.length-1;
+const h='<button class="x" onclick="pop(0)" aria-label="Schließen">×</button><b>Beispiel: Magnesium</b><div class="exb"><b style="color:var(--ac)">'+t+'</b><br>'+x+'</div><div class="two"><div><h3>Energiestufenmodell<small>Elektronen auf Energiestufen, nach oben steigt die Energie</small></h3>'+dE(p,o)+'</div><div><h3>Schalenmodell<small>Elektronen in den Schalen, nicht auf Linien</small></h3>'+dS(p,o)+'</div></div>'+(m?'<div class="lg"><span><b style="background:var(--out)"></b>Außenelektronen</span><span><b style="background:var(--sh)"></b>Außenschale = höchste besetzte Energiestufe</span><span><b style="background:var(--core)"></b>Atomrumpf</span></div>':"")+'<div class="row"><button class="btn g" onclick="ex(-1)">Zurück</button><button class="btn" onclick="'+(last?'pop(0)':'ex(1)')+'">'+(last?"Schließen":"Weiter")+'</button></div>';
+const q=document.getElementById("pop");if(q&&q.firstChild.classList.contains("ex"))q.firstChild.innerHTML=h;else{if(q)q.remove();document.body.insertAdjacentHTML("beforeend",'<div id="pop" onclick="if(event.target===this)pop(0)"><div class="pw ex">'+h+'</div></div>')}}
+nt();
+</script></body></html>

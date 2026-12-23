@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maßstab-Labor</title>
+<style>
+:root{--bg:#eef5ff;--card:#fffffff0;--ink:#1d2b3f;--mut:#5d6f87;--acc:#2f7de1;--acc2:#ff8a3d;--ok:#1fa968;--bad:#e5484d;--grass:#cfe8b5;--grass2:#bfdca2;--road:#fff;--water:#8fc9f2;--roof:#d9694f;--wall:#f3e3cf;--line:#c9d6ea;--ruler:#ffd45e;--rink:#5a4400;--pad:env(safe-area-inset-top,0px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#0e1626;--card:#18233af0;--ink:#e8eefb;--mut:#93a5c4;--acc:#5aa2ff;--acc2:#ffa45c;--grass:#2c4a38;--grass2:#264030;--road:#3d4a5f;--water:#2b5f8f;--roof:#b5523d;--wall:#8a7a68;--line:#2c3b58;--ruler:#d9ae2f;--rink:#2b2200}
+*{box-sizing:border-box}html,body{height:auto}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);transition:background .6s,color .6s;min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;animation:fl 18s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:var(--acc);top:-80px;left:-80px}.b2{width:300px;height:300px;background:var(--acc2);bottom:-90px;right:-60px;animation-delay:-6s}
+@keyframes fl{to{transform:translate(60px,40px) scale(1.2)}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px}
+h1{margin:0;font-size:clamp(1.3rem,4vw,2rem);letter-spacing:-.5px}h1 span{color:var(--acc)}
+.au{font-size:.8rem;color:var(--mut)}
+#tg{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;position:relative;overflow:hidden;flex:none;box-shadow:0 4px 14px #0003;transition:transform .3s}
+#tg:hover{transform:rotate(20deg) scale(1.08)}
+#tg svg{position:absolute;inset:9px;width:26px;height:26px;transition:transform .6s cubic-bezier(.6,-.3,.3,1.4),opacity .4s}
+#sun{color:#f5a300}#moon{color:#8fb4ff;transform:translateY(40px) rotate(90deg);opacity:0}
+[data-theme=dark] #sun{transform:translateY(-40px) rotate(-90deg);opacity:0}[data-theme=dark] #moon{transform:none;opacity:1}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 10px 30px #0002;backdrop-filter:blur(8px);animation:up .7s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 12px;border-radius:99px;cursor:pointer;font-weight:600;font-size:.85rem;transition:.25s}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc);transform:translateY(-2px)}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--line);touch-action:none}
+svg.map{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.badge{position:absolute;top:8px;left:8px;background:var(--card);border:1px solid var(--line);padding:4px 10px;border-radius:10px;font-weight:700;font-size:.9rem}
+.pop{animation:pop .6s both}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.pulse{animation:pu 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pu{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.fl{animation:fl2 .8s 2}@keyframes fl2{50%{fill:var(--bad)}}
+.hint{font-size:.8rem;color:var(--mut);margin-top:8px}
+.q{font-size:1.05rem;font-weight:700;margin:4px 0 10px;line-height:1.35}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 3px}
+.row{display:flex;gap:8px}
+input,select{font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0;transition:border .3s}
+input:focus,select:focus{outline:none;border-color:var(--acc)}select{width:92px;flex:none}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.b{flex:1;border:0;border-radius:12px;padding:11px;font-weight:700;font-size:.95rem;cursor:pointer;color:#fff;background:var(--acc);transition:transform .2s,filter .2s;box-shadow:0 4px 12px #0003}
+button.b:hover{transform:translateY(-2px);filter:brightness(1.1)}button.b.s{background:var(--acc2)}button.b.g{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.fb{margin-top:10px;padding:10px;border-radius:12px;font-size:.9rem;display:none}
+.fb.ok{display:block;background:#1fa96826;border:1px solid var(--ok);animation:pop .5s}.fb.no{display:block;background:#e5484d22;border:1px solid var(--bad);animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sc{display:flex;justify-content:space-between;font-weight:700}
+.cf{position:fixed;top:-20px;z-index:9;font-size:22px;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+</style></head><body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="wrap">
+<header><div><h1>Maßstab-<span>Labor</span></h1><div class="au">Autor: Matthias Gleich</div></div>
+<button id="tg" aria-label="Hell/Dunkel"><svg id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><svg id="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></header>
+<div class="grid">
+<section class="card"><div class="tabs" id="modes"></div><div class="tabs" id="tabs"></div>
+<div class="mapbox"><svg class="map" id="map" viewBox="0 0 800 500"></svg><div class="badge" id="badge"></div></div>
+<div class="hint">Ziehe das Lineal an den Anfangspunkt (Nullmarke links), drehe es am runden Griff und lies die Länge in cm ab. Mit zwei Fingern drehst und verschiebst du es direkt. Doppelklick: Lineal zurücksetzen.</div></section>
+<section class="card" style="animation-delay:.15s"><div class="sc"><span id="pr">Aufgabe 1/3</span><span id="pt">0 Punkte</span></div><div class="bar"><i id="bar"></i></div>
+<div class="q" id="q"></div>
+<label>Auf der Karte gemessen (cm)</label><input id="cm" inputmode="decimal" placeholder="z. B. 7,5">
+<label id="l2">In der Wirklichkeit</label><div class="row"><span id="pf" style="display:none;align-self:center;font-weight:800;white-space:nowrap">1 :</span><input id="re" inputmode="decimal" placeholder="Ergebnis"><select id="un"><option>m</option><option>km</option></select></div>
+<div class="btns"><button class="b" id="chk">Prüfen</button><button class="b g" id="hi">Tipp</button></div>
+<div class="fb" id="fb"></div>
+<div class="btns"><button class="b s" id="nx" style="display:none">Weiter ➜</button></div></section>
+</div></div>
+<script>
+var R=document.documentElement,$=function(i){return document.getElementById(i)};
+$('tg').onclick=function(){R.dataset.theme=R.dataset.theme=='dark'?'light':'dark'};
+var P=40; // 1 cm = 40 Einheiten
+function H(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])/P}
+var maps=[
+{n:'Stadtplan 1:1000',d:1000,t:[
+{q:'Wie lang ist das Fußballfeld in Wirklichkeit?',a:[60,180],b:[460,180]},
+{q:'Wie breit ist das Wohnhaus (A–B) in Wirklichkeit?',a:[520,110],b:[640,110]},
+{q:'Wie weit ist die Schule von der Kirche entfernt (Luftlinie A–B)?',a:[660,330],b:[200,430]}],
+s:'<rect width=800 height=500 fill="var(--grass)"/><path d="M0 330H800M500 0V500" stroke="var(--road)" stroke-width="22"/><rect x=60 y=60 width=400 height=240 rx=6 fill="var(--grass2)" stroke="#fff" stroke-width=4 /><path d="M260 60V300" stroke="#fff" stroke-width=3 /><circle cx=260 cy=180 r=38 fill=none stroke="#fff" stroke-width=3 /><text x=260 y=186 text-anchor=middle font-size=15 fill="#fff" font-weight=700>Sportplatz</text><rect x=520 y=70 width=120 height=80 rx=4 fill="var(--wall)" stroke="var(--roof)" stroke-width=5 /><text x=580 y=118 text-anchor=middle font-size=14 fill="var(--ink)">Wohnhaus</text><rect x=600 y=360 width=120 height=90 rx=4 fill="var(--wall)" stroke="var(--roof)" stroke-width=5 /><text x=660 y=410 text-anchor=middle font-size=14 fill="var(--ink)">Schule</text><path d="M200 400l20 28h-40z" fill="var(--roof)"/><rect x=190 y=428 width=20 height=24 fill="var(--wall)"/><text x=200 y=475 text-anchor=middle font-size=14 fill="var(--ink)">Kirche</text>'},
+{n:'Wanderkarte 1:25000',d:25000,t:[
+{q:'Wie weit ist es in Luftlinie vom Dorf (A) zur Hütte (B)?',a:[110,400],b:[470,160]},
+{q:'Wie lang ist der See in West-Ost-Richtung (A–B)?',a:[460,360],b:[660,360]},
+{q:'Wie groß ist die Entfernung vom Gipfel (A) zum Bahnhof (B) in Luftlinie?',a:[650,90],b:[700,330]}],
+s:'<rect width=800 height=500 fill="var(--grass)"/><path d="M560 0q30 90-40 160T700 500" stroke="var(--water)" stroke-width="10" fill="none" opacity=".0"/><ellipse cx=560 cy=360 rx=100 ry=48 fill="var(--water)"/><text x=560 y=364 text-anchor=middle font-size=14 fill="#fff">See</text><path d="M110 400Q250 330 330 250T470 160" stroke="#c9843a" stroke-width="4" stroke-dasharray="10 6" fill="none"/><path d="M650 90l-30 50h60z" fill="#8c7f6f"/><text x=650 y=82 text-anchor=middle font-size=14 fill="var(--ink)">Gipfel</text><circle cx=110 cy=400 r=11 fill="var(--roof)"/><text x=110 y=432 text-anchor=middle font-size=14 fill="var(--ink)">Dorf</text><rect x=462 y=146 width=16 height=14 fill="var(--roof)"/><text x=470 y=136 text-anchor=middle font-size=14 fill="var(--ink)">Hütte</text><rect x=692 y=322 width=16 height=16 fill="var(--ink)"/><text x=700 y=360 text-anchor=middle font-size=14 fill="var(--ink)">Bahnhof</text>'},
+{n:'Regionalkarte 1:80000',d:80000,t:[
+{q:'Wie weit ist Neustadt (A) von Altburg (B) entfernt (Luftlinie)?',a:[120,130],b:[440,300]},
+{q:'Wie weit ist Altburg (A) von Seeheim (B) entfernt (Luftlinie)?',a:[440,300],b:[680,110]},
+{q:'Wie lang ist der Stausee von A nach B?',a:[315,410],b:[575,410]}],
+s:'<rect width=800 height=500 fill="var(--grass)"/><path d="M0 220Q200 260 380 190T800 260" stroke="var(--water)" stroke-width="12" fill="none"/><path d="M120 130L440 300L680 110" stroke="var(--road)" stroke-width="8" fill="none"/><ellipse cx=445 cy=410 rx=130 ry=32 fill="var(--water)"/><text x=445 y=414 text-anchor=middle font-size=13 fill="#fff">Stausee</text><g fill="var(--roof)"><circle cx=120 cy=130 r=13 /><circle cx=440 cy=300 r=16 /><circle cx=680 cy=110 r=12 /></g><g font-size=15 fill="var(--ink)" text-anchor=middle font-weight=700><text x=120 y=108>Neustadt</text><text x=440 y=334>Altburg</text><text x=680 y=88>Seeheim</text></g>'},
+{n:'Länderkarte 1:1400000',d:1400000,t:[
+{q:'Wie weit ist die Hauptstadt (A) vom Hafen (B) entfernt (Luftlinie)?',a:[400,250],b:[130,150]},
+{q:'Wie weit ist die Hauptstadt (A) von Südstadt (B) entfernt (Luftlinie)?',a:[400,250],b:[560,430]},
+{q:'Wie groß ist die Luftlinie vom Hafen (A) zur Bergstadt (B)?',a:[130,150],b:[690,120]}],
+s:'<rect width=800 height=500 fill="var(--water)"/><polygon points="60,120 200,60 420,90 640,50 760,110 740,300 650,470 450,480 300,440 180,380 90,280" fill="var(--grass)" stroke="var(--grass2)" stroke-width="8" stroke-linejoin="round"/><path d="M690 120Q520 130 400 250T250 440" stroke="var(--water)" stroke-width="6" fill="none"/><path d="M130 150L400 250L560 430M400 250L690 120" stroke="var(--road)" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/><g fill="var(--roof)" stroke="#fff" stroke-width="2"><circle cx=130 cy=150 r=9 /><circle cx=400 cy=250 r=12 /><circle cx=560 cy=430 r=9 /><circle cx=690 cy=120 r=9 /></g><g font-size=15 font-weight=700 text-anchor=middle fill="var(--ink)" stroke="var(--grass)" stroke-width="3" paint-order="stroke"><text x=130 y=180>Hafen</text><text x=400 y=284>Hauptstadt</text><text x=560 y=462>Südstadt</text><text x=690 y=150>Bergstadt</text></g>'}];
+var G=[[['Das Fußballfeld ist in Wirklichkeit 100 m lang (A–B).',100],['Das Wohnhaus ist in Wirklichkeit 30 m breit (A–B).',30],['Schule und Kirche sind in Wirklichkeit 118 m voneinander entfernt (Luftlinie A–B).',118]],[['Dorf und Hütte sind in Wirklichkeit 2,7 km voneinander entfernt (Luftlinie A–B).',2700],['Der See ist in Wirklichkeit 1125 m lang (A–B).',1125],['Gipfel und Bahnhof sind in Wirklichkeit 1,5 km voneinander entfernt (Luftlinie A–B).',1500]],[['Neustadt und Altburg sind in Wirklichkeit 7,2 km voneinander entfernt (Luftlinie A–B).',7200],['Altburg und Seeheim sind in Wirklichkeit 6,1 km voneinander entfernt (Luftlinie A–B).',6100],['Der Stausee ist in Wirklichkeit 4,6 km lang (A–B).',4600]],[['Hauptstadt und Hafen sind in Wirklichkeit 101 km voneinander entfernt (Luftlinie A–B).',101000],['Hauptstadt und Südstadt sind in Wirklichkeit 84 km voneinander entfernt (Luftlinie A–B).',84000],['Hafen und Bergstadt sind in Wirklichkeit 196 km voneinander entfernt (Luftlinie A–B).',196000]]];
+var drag=0,gest=0,ptr={},lastA,lastM;
+function T(a,b){return{q:'',a:a,b:b}}
+var X=[{d:500,t:[T([520,70],[520,150]),T([600,405],[720,405]),T([500,330],[200,400])]},{d:50000,t:[T([560,312],[560,408]),T([470,160],[650,90]),T([110,400],[700,330])]},{d:200000,t:[T([120,130],[680,110]),T([440,300],[445,410]),T([445,378],[445,442])]},{d:3000000,t:[T([690,120],[560,430]),T([130,150],[560,430]),T([400,250],[690,120])]}];
+maps.forEach(function(m,i){m.d2=X[i].d;m.t2=X[i].t});
+G=[[['Das Wohnhaus ist in Wirklichkeit 10 m tief (A–B).',10],['Die Schule ist in Wirklichkeit 15 m breit (A–B).',15],['Kreuzung und Kirche sind in Wirklichkeit 38 m voneinander entfernt (Luftlinie A–B).',38]],[['Der See ist in Wirklichkeit 1,2 km breit (Nord–Süd, A–B).',1200],['Hütte und Gipfel sind in Wirklichkeit 2,4 km voneinander entfernt (Luftlinie A–B).',2400],['Dorf und Bahnhof sind in Wirklichkeit 7,4 km voneinander entfernt (Luftlinie A–B).',7400]],[['Neustadt und Seeheim sind in Wirklichkeit 28 km voneinander entfernt (Luftlinie A–B).',28000],['Altburg und Stausee sind in Wirklichkeit 5,5 km voneinander entfernt (Luftlinie A–B).',5500],['Der Stausee ist in Wirklichkeit 3,2 km breit (Nord–Süd, A–B).',3200]],[['Bergstadt und Südstadt sind in Wirklichkeit 252 km voneinander entfernt (Luftlinie A–B).',252000],['Hafen und Südstadt sind in Wirklichkeit 385 km voneinander entfernt (Luftlinie A–B).',385000],['Hauptstadt und Bergstadt sind in Wirklichkeit 238 km voneinander entfernt (Luftlinie A–B).',238000]]];
+var md=0,mi=0,ti=0,pts=0,tries=0,hint=0,done=[0,0,0],rx=60,ry=450,ang=0,cur;
+function tabs(){$('modes').innerHTML='';['Länge bestimmen','Maßstab bestimmen'].forEach(function(t,i){var b=document.createElement('button');b.className='tab'+(i==md?' on':'');b.textContent=t;b.onclick=function(){md=i;ti=0;pts=0;$('pt').textContent='0 Punkte';load()};$('modes').appendChild(b)});$('tabs').innerHTML='';maps.forEach(function(m,i){var b=document.createElement('button');b.className='tab'+(i==mi?' on':'');b.textContent=md?m.n.replace(/ 1:\d+/,''):m.n;b.onclick=function(){mi=i;ti=0;load()};$('tabs').appendChild(b)})}
+function ruler(){var s='<g id="ru" transform="translate('+rx+','+ry+') rotate('+ang+')"><rect x=-14 y=-22 width=668 height=44 rx=7 fill="var(--ruler)" opacity=".88" stroke="var(--rink)" stroke-width="1.5" id="rb" style="cursor:grab"/>';
+for(var i=0;i<=160;i++){var x=i*4,l=i%10==0?18:i%5==0?12:7;s+='<line x1='+x+' y1=-22 x2='+x+' y2='+(-22+l)+' stroke="var(--rink)" stroke-width="'+(i%10?1:1.6)+'" pointer-events=none />';if(i%10==0)s+='<text x='+x+' y=4 font-size=13 text-anchor=middle fill="var(--rink)" font-weight=700 pointer-events=none>'+i/10+'</text>'}
+s+='<text x=320 y=19 font-size=13 text-anchor=middle fill="var(--rink)" font-weight=800 pointer-events=none>cm</text><circle cx=0 cy=0 r=4 fill="var(--bad)" pointer-events=none /><circle id="rh" cx=640 cy=14 r=9 fill="var(--acc)" stroke="#fff" stroke-width="2" style="cursor:alias"/></g>';return s}
+function load(){tabs();var m=maps[mi],t=(md?m.t2:m.t)[ti];cur=t;rx=70;ry=460;ang=0;
+var mk=['a','b'].map(function(k,i){var p=t[k];return '<circle class="pulse" cx='+p[0]+' cy='+p[1]+' r=9 fill="var(--acc2)"/><circle cx='+p[0]+' cy='+p[1]+' r=5 fill="var(--acc2)" stroke="#fff" stroke-width=2 /><text x='+(p[0]+9)+' y='+(p[1]-10)+' font-size=18 font-weight=800 fill="var(--ink)" stroke="var(--bg)" stroke-width=3 paint-order=stroke>'+'AB'[i]+'</text>'}).join('');
+$('map').innerHTML=m.s+mk+ruler();$('map').firstChild.classList&&0;$('badge').textContent=md?'Maßstab: ?':'Maßstab 1 : '+m.d.toLocaleString('de-DE');
+$('q').textContent=md?G[mi][ti][0]+' Bestimme den Maßstab der Karte.':t.q;$('l2').textContent=md?'Maßstab der Karte':'In der Wirklichkeit';$('pf').style.display=md?'':'none';$('un').style.display=md?'none':'';$('re').placeholder=md?'z. B. 25000':'Ergebnis';$('pr').textContent='Aufgabe '+(ti+1)+'/3 · '+m.n.split(' ')[0];$('cm').value=$('re').value='';$('fb').className='fb';$('nx').style.display='none';$('chk').style.display='';tries=0;hint=0;$('bar').style.width=((mi*3+ti)/(maps.length*3)*100)+'%';bind()}
+function pt(e){var s=$('map'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())}
+function bind(){drag=0;var ox,oy,off=0,g=$('ru');function up(){drag=0}
+$('rb').onpointerdown=function(e){drag=1;var p=pt(e);ox=p.x-rx;oy=p.y-ry;e.target.setPointerCapture(e.pointerId);$('rb').style.cursor='grabbing'};
+$('rh').onpointerdown=function(e){drag=2;var q=pt(e);off=Math.atan2(q.y-ry,q.x-rx)*180/Math.PI-ang;e.target.setPointerCapture(e.pointerId);e.stopPropagation()};
+g.onpointermove=function(e){if(!drag||gest)return;var p=pt(e);if(drag==1){rx=p.x-ox;ry=p.y-oy}else{ang=Math.atan2(p.y-ry,p.x-rx)*180/Math.PI-off}g.setAttribute('transform','translate('+rx+','+ry+') rotate('+ang+')');place()};
+g.onpointerup=up;g.onpointercancel=up;g.ondblclick=function(){rx=70;ry=460;ang=0;g.setAttribute('transform','translate(70,460) rotate(0)');place()};place()}
+function place(){var h=$('rh');if(!h)return;var a=ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hx=640;for(;hx>30;hx-=4){var x=rx+hx*c-14*s,y=ry+hx*s+14*c;if(x>16&&x<784&&y>16&&y<484)break}h.setAttribute('cx',hx)}
+function num(v){return parseFloat(String(v).replace(',','.'))}
+function msg(c,t){var f=$('fb');f.className='fb '+c;f.innerHTML=t}
+function conf(){for(var i=0;i<28;i++){var s=document.createElement('span');s.className='cf';s.textContent=['🎉','⭐','📏','🗺️'][i%4];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(function(x){x.remove()}.bind(0,s),3200)}}
+$('hi').onclick=function(){if(md){hint=1;msg('ok','<b>Tipp:</b> Rechne die wirkliche Länge in cm um (1 m = 100 cm, 1 km = 100000 cm). Dann gilt: Maßstab 1 : x mit x = wirkliche Länge in cm ÷ gemessene Länge in cm.');return}hint=1;var d=maps[mi].d;msg('ok','<b>Tipp:</b> 1 cm auf der Karte entspricht '+(d/100).toLocaleString('de-DE')+' m in der Wirklichkeit. Rechne: gemessene cm × '+(d/100).toLocaleString('de-DE')+' m. Ergebnis ggf. in km umwandeln (1000 m = 1 km).')};
+$('chk').onclick=function(){var d=md?maps[mi].d2:maps[mi].d,tc=H(cur.a,cur.b),c=num($('cm').value),r=num($('re').value);
+if(isNaN(c)||isNaN(r)){msg('no','Bitte beide Felder ausfüllen.');return}
+if($('un').value=='km')r*=1000;var exp=tc*d/100;tries++;
+if(Math.abs(c-tc)>.1001){msg('no','Deine Messung ist ungenauer als 1 mm: Sie weicht um mehr als 1 mm vom richtigen Wert ab. Lege die Nullmarke genau auf A und lies bei B möglichst genau (auf den Millimeter) ab.');$('rb').classList.remove('fl');void $('rb').getBBox();$('rb').classList.add('fl');return}
+if(md){var rs=parseFloat(String($('re').value).replace(/[\s.]/g,'').replace(',','.'));if(isNaN(rs)||Math.abs(rs-d)>d*.1){msg('no','Gemessen passt! Beim Maßstab stimmt noch etwas nicht. Wandle die wirkliche Länge in cm um und teile durch die gemessenen cm.');return}}else if(Math.abs(r-exp)>exp*.07){msg('no','Gemessen passt! Beim Umrechnen stimmt etwas nicht. Prüfe Maßstab und Einheit (m oder km).');return}
+var p=Math.max(tries==1?10:tries==2?6:3,2)-(hint?2:0);pts+=p;done[mi]++;$('pt').textContent=pts+' Punkte';
+var ex=exp>=1000?(exp/1000).toLocaleString('de-DE',{maximumFractionDigits:2})+' km':Math.round(exp).toLocaleString('de-DE')+' m';
+if(md){$('badge').textContent='Maßstab 1 : '+d.toLocaleString('de-DE');msg('ok','✅ Richtig! '+(G[mi][ti][1]*100).toLocaleString('de-DE')+' cm ÷ ≈ '+tc.toLocaleString('de-DE',{maximumFractionDigits:1})+' cm ergibt etwa <b>1 : '+d.toLocaleString('de-DE')+'</b> (+'+p+' Punkte)')}else msg('ok','✅ Richtig! ≈ '+tc.toLocaleString('de-DE',{maximumFractionDigits:1})+' cm × '+(d/100).toLocaleString('de-DE')+' m = <b>'+ex+'</b> (+'+p+' Punkte)');conf();
+$('chk').style.display='none';$('nx').style.display='';$('nx').textContent=(mi==maps.length-1&&ti==2)?'Ergebnis ➜':'Weiter ➜';$('bar').style.width=((mi*3+ti+1)/(maps.length*3)*100)+'%'};
+$('nx').onclick=function(){if(ti<2){ti++}else if(mi<maps.length-1){mi++;ti=0}else{$('q').innerHTML='🏆 Geschafft! Du hast <b>'+pts+'</b> von '+maps.length*30+' Punkten.';$('fb').className='fb';$('nx').textContent='Neu starten';$('nx').onclick=function(){location.reload()};$('chk').style.display='none';return}load()};
+(function(){var s=$('map');function two(){var k=Object.keys(ptr),p=ptr[k[0]],q=ptr[k[1]];return{a:Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI,x:(p.x+q.x)/2,y:(p.y+q.y)/2}}
+s.addEventListener('pointerdown',function(e){ptr[e.pointerId]=pt(e);if(Object.keys(ptr).length==2){gest=1;drag=0;var t=two();lastA=t.a;lastM=t}},true);
+s.addEventListener('pointermove',function(e){if(!ptr[e.pointerId])return;ptr[e.pointerId]=pt(e);if(!gest||Object.keys(ptr).length<2)return;var t=two(),d=t.a-lastA;if(d>180)d-=360;if(d<-180)d+=360;var r=d*Math.PI/180,u=rx-lastM.x,v=ry-lastM.y;rx=lastM.x+u*Math.cos(r)-v*Math.sin(r)+t.x-lastM.x;ry=lastM.y+u*Math.sin(r)+v*Math.cos(r)+t.y-lastM.y;ang+=d;lastA=t.a;lastM=t;$('ru').setAttribute('transform','translate('+rx+','+ry+') rotate('+ang+')');place()},true);
+function en(e){delete ptr[e.pointerId];if(Object.keys(ptr).length<2)gest=0;drag=0}
+s.addEventListener('pointerup',en,true);s.addEventListener('pointercancel',en,true)})();
+load();
+</script></body></html>
